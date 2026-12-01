@@ -7,6 +7,30 @@ const pharmacySchema = new mongoose.Schema({
         trim:true,
         
     },
+    description:{
+        type:String,
+        required:[true,'Description field cannot be null'],
+        trim:true,
+    },
+    drugType:{
+        type:String,
+        required:[true,'Drug type field cannot be null'],
+        trim:true,
+    },
+    dosage:{
+        type:String,
+        required:[true,'Dosage field cannot be null'],
+        trim:true,
+    },
+    manufacturer:{
+        type:String,
+        required:[true,'Manufacturer field cannot be null'],
+        trim:true,
+    },
+    expirationDate:{
+        type:Number,
+        required:[true,'Expiration date field cannot be null'],
+    },
     category:{
         type:String,required:[true , 'Category is required'],trim:true
     },
