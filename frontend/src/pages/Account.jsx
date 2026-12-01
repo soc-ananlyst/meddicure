@@ -211,8 +211,8 @@ export default function Account() {
 
   const getUserData = async () => {
     if(!token) {
-      toast.error('No token found. Please login or register.');
-      navigate('/auth0');
+      //toast.error('No token found. Please login or register.');
+      navigate('/');
       return;
     }
     try {

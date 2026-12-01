@@ -14,6 +14,7 @@ import userMiddleware from "../middleware/userMiddleware.mjs";
 import Doctor from "../models/doctor.mjs";
 import doctorModel from "../models/doctorModel.mjs";
 import doctorSchedule from "../models/doctor-schedules.mjs";
+import userLock from "../middleware/userLock.mjs";
 
 const router = Router()
 
@@ -174,7 +175,7 @@ router.post('/api/users/doctor/register',[body()],upload.fields([{name:'image1',
  *             schema:
  *               $ref: '#/components/schemas/LoginError'
  */
-router.post('/api/users/doctor/auth',async(request,response)=>{
+router.post('/api/users/doctor/auth',userLock,checkSchema(loginValidator),async(request,response)=>{
     try {
         const result = validationResult(request) // catching all validation error from express-validator
 
@@ -210,12 +211,8 @@ router.post('/api/users/doctor/auth',async(request,response)=>{
             return response.status(409).json({success:false,message:"Invalid email or password"})
         }
 
-        if(user.loginAttempts >= 5)
-        {
-            
-            return response.json({success:false,message:`Too many attempts try in `})
-        }
-
+       user.loginAttempts = 0;
+       await user.save();
 
         // CREATING PAYLOAD OBJECT TO GENERATE JWT BEARER TOKEN
 

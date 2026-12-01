@@ -134,7 +134,7 @@ router.post("/api/user/cart/add",userMiddleware, async(request, response) => {
     // Check if the user exists
     // If the user does not exist, it returns a 404 Not Found status with an
     if (!user) {
-        return response.status(404).json({ error: "User not found" });
+        return response.status(401).json({ error: "Login to keep track of your cart" });
     }   
     if (!userId || !productId || !quantity) {
         return response.status(400).json({ error: "Missing required fields" });
@@ -151,7 +151,7 @@ router.post("/api/user/cart/add",userMiddleware, async(request, response) => {
 
     const exists = await pharmacy.findById(productId);
     if (!exists) {
-        return response.status(404).json({ error: "Product not found" });
+        return response.status(400).json({ error: "Oops its our fault please try again" });
     }
     // Assuming the product exists, you would add it to the user's cart.
     if (!user.cartData) {
@@ -222,19 +222,19 @@ router.post("/api/user/cart/remove",userMiddleware, async(request, response) => 
     // Check if the user exists
     // If the user does not exist, it returns a 404 Not Found status with an
     if (!user) {
-        return response.status(404).json({ error: "User not found" });
+        return response.status(400).json({ error: "invalid operation try again" });
     }
     if (!userId || !productId) {
         return response.status(400).json({ error: "Missing required fields" });
     }
     if (!request.user || request.user.id !== userId) {
-        return response.status(403).json({ error: "Unauthorized action" }); 
+        return response.status(403).json({ error: "Oops its our mistake try again later" }); 
     }
     // Here you would typically check if the product exists in the user's cart
     // and if the user has permission to remove it from their cart.
     const productInCart = user.cartData.find(item => item.productId === productId);
     if (!productInCart) {
-        return response.status(404).json({ error: "Product not found in cart" });   
+        return response.status(400).json({ error: "could not execute operation" });   
     }
     // If the product exists in the cart, you would remove it from the user's cart.
     user.cartData = user.cartData.filter(item => item.productId !== productId); // Remove product from cart
@@ -292,7 +292,7 @@ router.post("/api/user/cart/update",userMiddleware, async(request, response) => 
     // Check if the user exists
     // If the user does not exist, it returns a 404 Not Found status with an
     if (!user) {
-        return response.status(404).json({ error: "User not found" });
+        return response.status(401).json({ error: "login to continue" });
     }
     if (!userId || !productId || !quantity) {
         return response.status(400).json({ error: "Missing required fields" });
@@ -301,13 +301,13 @@ router.post("/api/user/cart/update",userMiddleware, async(request, response) => 
         return response.status(400).json({ error: "Quantity must be a positive number" });
     }
     if (!request.user || request.user.id !== userId) {
-        return response.status(403).json({ error: "Unauthorized action" });
+        return response.status(403).json({ error: "please login to continue" });
     }
     // Here you would typically check if the product exists in the user's cart
     // and if the user has permission to update its quantity.
     const productInCart = user.cartData.find(item => item.productId === productId);
     if (!productInCart) {
-        return response.status(404).json({ error: "Product not found in cart" });
+        return response.status(404).json({ error: "failed to execute check params" });
     }
     // If the product exists in the cart, you would update its quantity.
     productInCart.quantity = quantity; // Update quantity

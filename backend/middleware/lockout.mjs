@@ -19,6 +19,7 @@ const checkLockout = async (request,response,next)=>{
         }
 
         user.loginAttempts = 0;
+        user.lastLogin = Date.now();
         await user.save();
 
     };

@@ -18,6 +18,7 @@ import '../strategies/local-strategy.mjs'
 import passport from "passport";
 import Review from "../models/reviews.mjs";
 import session from "express-session";
+import userLock from "../middleware/userLock.mjs";
 const router = Router()
 
 
@@ -161,7 +162,7 @@ router.post('/api/users/register',body(),checkSchema(registerValidator),async(re
  *               $ref: '#/components/schemas/LoginError'
  *     
  */
-router.post('/api/users/auth',checkSchema(loginValidator),async(request,response)=>{
+router.post('/api/users/auth',userLock,checkSchema(loginValidator),async(request,response)=>{
     try {
         const result = validationResult(request) // catching all validation error from express-validator
 
@@ -179,7 +180,7 @@ router.post('/api/users/auth',checkSchema(loginValidator),async(request,response
         //QUERYING USER USING THE EMAIL ID TO CHECK WHETHER THEY EXIST OR NOT 
         if(!user)
         {
-            return response.json({success:false,message:"User not found"})
+            return response.json({success:false,message:"invalid username or passord"})
         }
 
         if(user.role !== 'patient')
@@ -192,10 +193,14 @@ router.post('/api/users/auth',checkSchema(loginValidator),async(request,response
 
         if(!passswordMatch)
         {
+            user.loginAttempts+=1;
+            await user.save();
             return response.json({success:false,message:"Invalid username or password"})
         }
         //ATTACHING USER TO THE SESSION
-
+        user.loginAttempts=0;
+        
+        await user.save();
         request.session.user = {
             id:user._id,
             role:user.role
