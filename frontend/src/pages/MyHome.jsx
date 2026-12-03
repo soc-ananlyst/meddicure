@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState,useContext } from 'react';
+import {NavLink} from 'react-router-dom';
+import { ShopContext } from '../context/ShopContext';
 import {
   Search,
   Stethoscope,
@@ -136,6 +138,7 @@ export default function TendHomePage({ onNavigate }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('doctors'); // 'doctors' | 'pharmacy'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const {token} = useContext(ShopContext);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -163,14 +166,17 @@ export default function TendHomePage({ onNavigate }) {
 
           {/* Desktop Links */}
           <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-            <a href="#doctors" className="transition hover:text-teal-600">
+            <a href="/doctors" className="transition hover:text-teal-600">
               Find a Doctor
             </a>
-            <a href="#pharmacy" className="transition hover:text-teal-600">
+            <a href="/pharmacy" className="transition hover:text-teal-600">
               Pharmacy
             </a>
             <a href="#specialties" className="transition hover:text-teal-600">
               Specialties
+            </a>
+            <a href="/contact" className="transition hover:text-teal-600">
+              Contact Us
             </a>
             <a href="#how-it-works" className="transition hover:text-teal-600">
               How It Works
@@ -179,12 +185,17 @@ export default function TendHomePage({ onNavigate }) {
 
           {/* Desktop Auth / CTA */}
           <div className="hidden items-center gap-3 md:flex">
-            <a
-              href="/login"
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-            >
+            
+            {
+              token ? <NavLink to="/account" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 shadow-sm transition hover:bg-teal-700">
+              <i className="fas fa-user w-5 text-center "></i>
+            </NavLink> :  <NavLink to="/auth0" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100">
               Sign In
-            </a>
+            </NavLink>
+            }
+            
+           
+        
             <a
               href="/doctors"
               className="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
@@ -216,22 +227,25 @@ export default function TendHomePage({ onNavigate }) {
               <a href="#specialties" onClick={() => setMobileMenuOpen(false)}>
                 Specialties
               </a>
+              <a href="/contact" onClick={() => setMobileMenuOpen(false)}>
+                Contact Us
+              </a>
               <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>
                 How It Works
               </a>
               <div className="flex gap-3 pt-3">
-                <a
-                  href="/login"
+                <NavLink
+                  to="/auth0"
                   className="flex-1 rounded-xl border border-slate-200 py-2.5 text-center font-semibold text-slate-700"
                 >
                   Sign In
-                </a>
-                <a
-                  href="/doctors"
+                </NavLink>
+                <NavLink
+                  to="/doctors"
                   className="flex-1 rounded-xl bg-teal-600 py-2.5 text-center font-semibold text-white"
                 >
                   Book Now
-                </a>
+                </NavLink>
               </div>
             </nav>
           </div>

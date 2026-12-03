@@ -111,7 +111,7 @@ const AuthPage = () => {
       
       <div className='max-w-[500px] border- px-5 py-3 mt-5 border border-gray-300 bg-white mb-10 dark:bg-gray-800 dark:border'>
 
-        <p className='authHeadin text-center mb-3 dark:text-white'>Meddicure Authentication</p>
+        <p className='authHeadin text-center mb-3 dark:text-white'>Tend</p>
 
         {
           currentState === 'Login' ? <div className='flex gap-6 items-center justify-center'>

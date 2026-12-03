@@ -248,13 +248,36 @@ export default function Account() {
       {/* Top Bar */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <TendMark />
-          <div className = "hover:underline hover:text-blue-600 cursor-pointer" onClick={()=>navigate('/')}>
-            <span><i className="fas fa-home fill-green-950"></i></span>
+          <div className='cursor-pointer' onClick={navigate('/')}>
+              <TendMark />
           </div>
+          
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>Patient Profile</span>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setToken(null);
+                localStorage.removeItem('token');
+                navigate('/');
+              }}
+              className="rounded-xl border border-slate-200 bg-teal-500 px-4 py-1 text-lg text-white font-semibold hover:bg-teal-700 transition"
+            >
+              <i className="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div className="mx-auto max-w-5xl px-4 py-1 sm:px-6">
+          <div className="h-px bg-slate-200" />
+        </div>
+        <div className="mx-auto max-w-5xl px-4 py-1 sm:px-6">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <span className="h-2 w-2 rounded-full bg-teal-500" />
+            <span>Secure Patient Portal</span>
           </div>
         </div>
       </header>

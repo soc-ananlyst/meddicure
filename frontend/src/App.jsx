@@ -17,6 +17,7 @@ import DoctorDetail from "./pages/DoctorDetail";
 import Pharmacy from "./pages/Pharmacy";
 import Account from "./pages/Account";
 import TendHomePage from "./pages/MyHome";
+import Doctor from "./pages/Doctor";
 
 const App = ()=>{
 
@@ -39,13 +40,14 @@ const App = ()=>{
         <Route path="/booking" element={<Booking />}/>
         <Route path="/ai-chat" element={<Ai />}/>
         <Route path="/about-us" element={<About />}/>
-        <Route path="/contact-us" element={<Contact />}/>
+        <Route path="/contact" element={<Contact />}/>
         <Route path="/auth0" element={<AuthPage />}/>
         <Route path="/create-profile" element={<Profile />}/>
         <Route path="/video-call" element={<VideoCall />}/>
         <Route path="/doctor-detail" element={<DoctorDetail />}/>
         <Route path="/pharmacy" element={<Pharmacy />}/>
         <Route path="/account" element={<Account/>}/>
+        <Route path="/doctors" element={<Doctor/>}/>
       </Routes>
     <div className="mt-5">
       
