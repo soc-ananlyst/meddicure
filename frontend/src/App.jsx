@@ -16,6 +16,7 @@ import VideoCall from './components/VideoCall'
 import DoctorDetail from "./pages/DoctorDetail";
 import Pharmacy from "./pages/Pharmacy";
 import Account from "./pages/Account";
+import TendHomePage from "./pages/MyHome";
 
 const App = ()=>{
 
@@ -28,13 +29,13 @@ const App = ()=>{
       <ToastContainer />
 
       {
-        current_route == '/account' ? '' : <Header />
+        current_route == '/account' ? '' : ''
       }
       
 
 
       <Routes className="">
-        <Route path='/' element={<Home/>}/>
+        <Route path='/' element={<TendHomePage/>}/>
         <Route path="/booking" element={<Booking />}/>
         <Route path="/ai-chat" element={<Ai />}/>
         <Route path="/about-us" element={<About />}/>

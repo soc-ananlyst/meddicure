@@ -125,6 +125,8 @@ const CATEGORIES = [
   'Respiratory',
   'Vitamins & Supplements',
   'First Aid & Devices',
+  'Contraceptives',
+  'Skin Care',
 ];
 
 export default function PharmacyPage() {

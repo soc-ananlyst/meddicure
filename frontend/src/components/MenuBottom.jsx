@@ -18,7 +18,7 @@ const MenuBottom = () => {
 
             <NavLink className={'flex flex-col gap-4 items-center'} to={'/pharmacy'}>
                 <i  className='fa fa-shopping-cart w-6' alt="" ></i>
-                <p className=' text-gray-400 text-sm '>Pharmacy</p>
+                <p className=' text-gray-400 text-sm '>Shop</p>
 
             </NavLink>
 

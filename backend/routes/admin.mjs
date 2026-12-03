@@ -245,7 +245,7 @@ router.post('/api/super/auth',checkSchema(loginValidator),(request,response,next
             user.loginAttempts +=1
             user.lastLoginAttempt = new Date
             await user.save();
-            return response.status(409).json({success:false,message:"Invalid email or password"})
+            return response.status(401).json({success:false,message:"Invalid email or password"})
         }
         user.loginAttempts = 0;
         await user.save();

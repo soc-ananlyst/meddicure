@@ -102,7 +102,7 @@ router.get('/api/pharmacy/all',adminMiddleware,async(request,response)=>{
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/api/pharmacy/add-medicine',adminMiddleware,upload.fields([{name:'image1',maxCount:1},{name:'imag2',maxCount:1},{name:'image3',maxCount:1},{name:'image4',maxCount:1}]),async(request,response)=>{
+router.post('/api/pharmacy/add',adminMiddleware,upload.fields([{name:'image1',maxCount:1},{name:'imag2',maxCount:1},{name:'image3',maxCount:1},{name:'image4',maxCount:1}]),async(request,response)=>{
     // Extracting the necessary fields from the request body
     // It expects the request body to contain the fields: name, category, price, and
     const {name,category,price,instock} = request.body
@@ -157,9 +157,54 @@ router.post('/api/pharmacy/add-medicine',adminMiddleware,upload.fields([{name:'i
 
     await newMedicine.save()
 
-    return response.status(201).json({success:true,message:"Success"})
+    return response.status(201).json({success:true,med:newMedicine})
 
 })
+
+// create or add medicine to the pharmacy model
+router.post('/api/meds/add',adminMiddleware,async(request,response)=>{
+    try {
+        const {medicineName,description,drugType,dosage,manufacturer,expirationDate,category,price,instock} = request.body
+
+        const medicine = await pharmacy.findOne({medicineName})
+
+        if(medicine)
+            return response.status(400).json({success:false,message:`Medicine with name ${medicineName} already exists`})
+
+        if(!medicineName || !description || !drugType || !dosage || !manufacturer || !expirationDate || !category || !price || !instock)
+            return response.status(400).json({success:false,message:"All fields are required"})
+
+        if(price < 0)
+            return response.status(400).json({success:false,message:"Price cannot be negative"})
+
+        if(instock < 0)
+            return response.status(400).json({success:false,message:"Instock cannot be negative"})
+
+        if(expirationDate < new Date().getTime())
+            return response.status(400).json({success:false,message:"Expiration date cannot be in the past"})   
+
+
+        const newMedicine = new pharmacy({
+            medicineName,
+            description,
+            drugType,
+            dosage,
+            manufacturer,
+            expirationDate,
+            category,
+            price,
+            instock,
+        })
+
+        await newMedicine.save()
+        
+        return response.status(201).json({success:true,med:newMedicine})
+    } catch (error) {
+        return response.status(500).json({success:false,error:error.message})
+    }
+    
+})
+
 
 // delelting a specific medicine
 

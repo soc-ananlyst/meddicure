@@ -42,11 +42,11 @@ const pharmacySchema = new mongoose.Schema({
     },
     instock:{
         type:Number,
-        required:true,
+        default:0,
     },
     image:{
         type:Array,
-        required:[true,'Image urls needed']
+        required:false
     },
     available:{
         type:Boolean,

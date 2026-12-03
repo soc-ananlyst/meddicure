@@ -6,7 +6,7 @@ const checkLockout = async (request,response,next)=>{
     try
     {
     const {email} = request.body;
-    const LOCKOUT_TIME_MS = 15*60*1000;
+    const LOCKOUT_TIME_MS = 5*60*1000;
     const user  = await Admin.findOne({email});
 
     if(user && user.lastLoginAttempt && user.loginAttempts >= 5)
