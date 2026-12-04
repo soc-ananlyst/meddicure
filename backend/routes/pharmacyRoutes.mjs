@@ -42,7 +42,7 @@ const router = Router()
  *            schema:
  *              $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/api/meds/all',adminMiddleware,async(request,response)=>{
+router.get('/api/meds/all',async(request,response)=>{
     const medicines = await pharmacy.find({})
 
     if(!medicines)

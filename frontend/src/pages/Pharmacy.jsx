@@ -151,6 +151,7 @@ export default function PharmacyPage() {
       if(response.data.success)
       {
         setMedicines(response.data.medicines)
+        console.log(medicines)
       }else
       {
         toast.error(response.data.message)
