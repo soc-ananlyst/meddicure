@@ -1,4 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo,useContext,useEffect } from 'react';
+import axios from 'axios'
+import {ShopContext} from "../context/ShopContext"
+import {toast} from 'react-toastify'
+
 import {
   Search,
   ShoppingCart,
@@ -136,6 +140,34 @@ export default function PharmacyPage() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [prescriptionFile, setPrescriptionFile] = useState(null);
+  const [medicines,setMedicines] = useState([])
+
+  const {backendUrl} = useContext(ShopContext)
+
+  const fetchMedicines =async()=>{
+    try{
+      const response = await axios.get(backendUrl + '/api/meds/all')
+
+      if(response.data.success)
+      {
+        setMedicines(response.data.medicines)
+      }else
+      {
+        toast.error(response.data.message)
+      }
+
+    }catch(error)
+    {
+        console.log(error)
+    }
+  }
+
+  useEffect(()=>{
+    fetchMedicines();
+  },[medicines])
+
+
+
 
   // Filtered medicine list
   const filteredMedicines = useMemo(() => {

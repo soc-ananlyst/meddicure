@@ -8,7 +8,7 @@ export const ShopContext = createContext()
 
 
 const ShopContextProvider = (props)=>{
-     const [token,setToken] = useState('')
+     const [token,setToken] = useState(() => localStorage.getItem('token') || '')
      const [showAccountMenu,setShowAccountMenu] = useState(false)
      const [showHeader,setShowHeader] = useState(true)
      const [searchQuery,setSearchQuery] = useState('')
@@ -55,15 +55,6 @@ const ShopContextProvider = (props)=>{
   },[doctors])
 
     
-
-    useEffect(()=>{
-        if(!token)
-        {
-            setToken(localStorage.getItem('token'))
-            
-        }
-    },[token])
-
 
     const toggleTheme = ()=>{
 

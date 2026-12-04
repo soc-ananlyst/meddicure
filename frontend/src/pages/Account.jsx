@@ -205,50 +205,45 @@ export default function Account() {
   const {token,setToken,backendUrl,navigate} = useContext(ShopContext);
   const [user, setUser] = useState([]);
 
-  
-
-
-
-  const getUserData = async () => {
-    if(!token) {
-      //toast.error('No token found. Please login or register.');
+  useEffect(() => {
+    if (!token) {
       navigate('/');
       return;
     }
-    try {
-       const response =  await axios.get(backendUrl+'/api/users/profile',{headers:{
-      authorization:`Bearer ${token}`
-    }})
-    if(response.data.success)
-    {
-        const user = await response.data.user;
-        console.log('User Data:', user);
-        console.log('User First Name:', user.firstName);
-        setUser(user);
-    }else
-    {
+
+    const getUserData = async () => {
+      try {
+        const response = await axios.get(`${backendUrl}/api/users/profile`, {
+          headers: { authorization: `Bearer ${token}` }
+        });
+
+        if (response.data.success) {
+          setUser(response.data.user);
+        } else {
+          toast.error('Failed please login or register');
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
         toast.error('Failed please login or register');
-    }
-     
-    } catch (error) {
-      console.error('Error fetching user data:', error);
-      toast.error('Failed please login or register');
-    }
+      }
+    };
+
+    getUserData();
+  }, [token, backendUrl, navigate]);
+  
+  const logout = () => {
+    setToken('');
+    localStorage.removeItem('token');
+    navigate('/');
   };
 
-
-
-  useEffect(() => {
-    getUserData();
-  }, [token]);
-  
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Top Bar */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className='cursor-pointer' onClick={navigate('/')}>
+          <div className='cursor-pointer' onClick={() => navigate('/')}>
               <TendMark />
           </div>
           
@@ -259,13 +254,8 @@ export default function Account() {
 
           <div>
             <button
-              type="button"
-              onClick={() => {
-                setToken(null);
-                localStorage.removeItem('token');
-                navigate('/');
-              }}
               className="rounded-xl border border-slate-200 bg-teal-500 px-4 py-1 text-lg text-white font-semibold hover:bg-teal-700 transition"
+              onClick={logout}
             >
               <i className="fas fa-sign-out-alt"></i>
             </button>

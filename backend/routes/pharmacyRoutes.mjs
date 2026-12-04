@@ -42,7 +42,7 @@ const router = Router()
  *            schema:
  *              $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/api/pharmacy/all',adminMiddleware,async(request,response)=>{
+router.get('/api/meds/all',adminMiddleware,async(request,response)=>{
     const medicines = await pharmacy.find({})
 
     if(!medicines)
@@ -164,36 +164,89 @@ router.post('/api/pharmacy/add',adminMiddleware,upload.fields([{name:'image1',ma
 // create or add medicine to the pharmacy model
 router.post('/api/meds/add',adminMiddleware,async(request,response)=>{
     try {
-        const {medicineName,description,drugType,dosage,manufacturer,expirationDate,category,price,instock} = request.body
+        const {medicineName,description,drugType,dosage,manufacturer,expirationDate,category,price,instock,sku,barcode} = request.body
+
+        console.log(request.body)
+
+        
+        /*
+        if(!medicineName || !description || !drugType || !dosage || !manufacturer || !expirationDate || !category || !price || !instock)
+            return response.status(400).json({success:false,message:"All fields are required"})
+        */
+        const requiredStringFields = [
+          ["medicineName", medicineName],
+          ["description", description],
+          ["drugType", drugType],
+          ["dosage", dosage],
+          ["manufacturer", manufacturer],
+          ["category", category],
+          ["barcode",barcode],
+          ["sku",sku]
+        ];
+
+        const missingStrings = requiredStringFields
+          .filter(([, value]) => typeof value !== "string" || !value.trim()) || value !== "array"
+          .map(([field]) => field);
+
+        const parsedPrice = Number(price);
+        const isValidPrice =
+          price !== undefined &&
+          price !== null &&
+          String(price).trim() !== "" &&
+          Number.isFinite(parsedPrice) &&
+          parsedPrice >= 0;
+
+
+         const parsedInstock = Number(instock);
+         const isValidInstock =
+           instock !== undefined &&
+           instock !== null &&
+           String(instock).trim() !== "" &&
+           Number.isInteger(parsedInstock) &&
+           parsedInstock >= 0;
+
+        const parsedDate = new Date(expirationDate);
+        const isValidExpirationDate =
+          Boolean(expirationDate) && !Number.isNaN(parsedDate.getTime());
+
+        if (
+          missingStrings.length > 0 ||
+          !isValidPrice ||
+          !isValidInstock ||
+          !isValidExpirationDate
+        ) {
+          return response.status(400).json({
+            success: false,
+            message: "Invalid or missing required medicine fields",
+            errors: {
+              ...(missingStrings.length > 0 && { missingFields: missingStrings }),
+              ...(!isValidPrice && { price: "Price must be a non-negative number" }),
+              ...(!isValidInstock && { instock: "instock must be provided" }),
+              ...(!isValidExpirationDate && {
+                expirationDate: "Expiration date must be a valid date",
+              }),
+            },
+          });
+        }
+
 
         const medicine = await pharmacy.findOne({medicineName})
 
         if(medicine)
             return response.status(400).json({success:false,message:`Medicine with name ${medicineName} already exists`})
 
-        if(!medicineName || !description || !drugType || !dosage || !manufacturer || !expirationDate || !category || !price || !instock)
-            return response.status(400).json({success:false,message:"All fields are required"})
-
-        if(price < 0)
-            return response.status(400).json({success:false,message:"Price cannot be negative"})
-
-        if(instock < 0)
-            return response.status(400).json({success:false,message:"Instock cannot be negative"})
-
-        if(expirationDate < new Date().getTime())
-            return response.status(400).json({success:false,message:"Expiration date cannot be in the past"})   
-
-
         const newMedicine = new pharmacy({
-            medicineName,
-            description,
-            drugType,
-            dosage,
-            manufacturer,
-            expirationDate,
-            category,
-            price,
-            instock,
+            medicineName:medicineName.trim(),
+            description:description.trim(),
+            drugType:drugType.trim(),
+            dosage:dosage.trim(),
+            manufacturer:manufacturer.trim(),
+            expirationDate:expirationDate,
+            category:category.trim(),
+            price:price,
+            instock:instock,
+            sku:sku.trim(),
+            barcode:barcode.trim(),
         })
 
         await newMedicine.save()

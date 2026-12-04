@@ -28,7 +28,7 @@ const pharmacySchema = new mongoose.Schema({
         trim:true,
     },
     expirationDate:{
-        type:Number,
+        type:String,
         required:[true,'Expiration date field cannot be null'],
     },
     category:{
@@ -44,9 +44,13 @@ const pharmacySchema = new mongoose.Schema({
         type:Number,
         default:0,
     },
-    image:{
+    barcode:{
         type:Array,
         required:false
+    },
+    sku:{
+        type:String,
+        required:true
     },
     available:{
         type:Boolean,
