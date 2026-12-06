@@ -1,7 +1,15 @@
 import mongoose from "mongoose";
 
 const pharmacySchema = new mongoose.Schema({
-    medicineName:{
+    name:{
+        type:String,
+        required:true
+    },
+    requiresPrescription:{
+        type:Boolean,
+        default:false
+    }
+    genericName:{
         type:String,
         required:[true,'Name field cannot be null'],
         trim:true,

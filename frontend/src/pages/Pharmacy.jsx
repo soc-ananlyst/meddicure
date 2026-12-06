@@ -20,104 +20,7 @@ import {
 } from 'lucide-react';
 
 // Sample medicine catalog (replace with your API fetch)
-const MEDICINES = [
-  {
-    id: 'med-101',
-    name: 'Amoxicillin 500mg Capsules',
-    genericName: 'Amoxicillin Trihydrate',
-    category: 'Antibiotics',
-    form: '20 Capsules',
-    price: 450,
-    requiresPrescription: true,
-    inStock: true,
-    manufacturer: 'Cosmos Ltd',
-    description: 'Broad-spectrum penicillin antibiotic for bacterial infections.',
-  },
-  {
-    id: 'med-102',
-    name: 'Panadol Extra Advance',
-    genericName: 'Paracetamol 500mg + Caffeine 65mg',
-    category: 'Pain & Fever',
-    form: '24 Tablets',
-    price: 320,
-    requiresPrescription: false,
-    inStock: true,
-    manufacturer: 'GSK',
-    description: 'Fast-acting relief for headaches, toothaches, and mild fever.',
-  },
-  {
-    id: 'med-103',
-    name: 'Cetirizine 10mg',
-    genericName: 'Cetirizine Hydrochloride',
-    category: 'Allergy & Cold',
-    form: '30 Tablets',
-    price: 250,
-    requiresPrescription: false,
-    inStock: true,
-    manufacturer: 'Dawa Life Sciences',
-    description: '24-hour non-drowsy relief for hay fever, sneezing, and hives.',
-  },
-  {
-    id: 'med-104',
-    name: 'Metformin 850mg',
-    genericName: 'Metformin Hydrochloride',
-    category: 'Chronic Care',
-    form: '30 Tablets',
-    price: 680,
-    requiresPrescription: true,
-    inStock: true,
-    manufacturer: 'Merck',
-    description: 'First-line oral medication for Type 2 diabetes blood sugar control.',
-  },
-  {
-    id: 'med-105',
-    name: 'Vitamin D3 2000 IU + Zinc',
-    genericName: 'Cholecalciferol & Zinc Gluconate',
-    category: 'Vitamins & Supplements',
-    form: '60 Softgels',
-    price: 1150,
-    requiresPrescription: false,
-    inStock: true,
-    manufacturer: 'HealthAid',
-    description: 'Daily immune system and bone health support.',
-  },
-  {
-    id: 'med-106',
-    name: 'Ventolin Evohaler 100mcg',
-    genericName: 'Salbutamol Sulfate',
-    category: 'Respiratory',
-    form: '200 Metered Doses',
-    price: 890,
-    requiresPrescription: true,
-    inStock: false,
-    manufacturer: 'GSK',
-    description: 'Quick-relief bronchodilator inhaler for asthma and bronchospasm.',
-  },
-  {
-    id: 'med-107',
-    name: 'Omeprazole 20mg',
-    genericName: 'Omeprazole Delayed-Release',
-    category: 'Digestive Health',
-    form: '14 Capsules',
-    price: 380,
-    requiresPrescription: false,
-    inStock: true,
-    manufacturer: 'Beta Healthcare',
-    description: 'Proton pump inhibitor for acid reflux, heartburn, and ulcers.',
-  },
-  {
-    id: 'med-108',
-    name: 'Digital Infrared Thermometer',
-    genericName: 'Non-Contact Clinical Thermometer',
-    category: 'First Aid & Devices',
-    form: '1 Unit',
-    price: 2400,
-    requiresPrescription: false,
-    inStock: true,
-    manufacturer: 'Omron',
-    description: '1-second forehead temperature reading with fever alert.',
-  },
-];
+
 
 const CATEGORIES = [
   'All',
@@ -144,9 +47,13 @@ export default function PharmacyPage() {
 
   const {backendUrl} = useContext(ShopContext)
 
+  const path = window.location.pathname
+
   const fetchMedicines =async()=>{
     try{
-      const response = await axios.get(backendUrl + '/api/meds/all')
+      const response = await axios.get(backendUrl + '/api/meds/all',{headers:{
+        "Content-Type":"application/json"
+      }})
 
       if(response.data.success)
       {
@@ -167,7 +74,7 @@ export default function PharmacyPage() {
     fetchMedicines();
   },[medicines])
 
-
+  const MEDICINES = medicines
 
 
   // Filtered medicine list
@@ -179,8 +86,8 @@ export default function PharmacyPage() {
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
-        med.name.toLowerCase().includes(query) ||
-        med.genericName.toLowerCase().includes(query) ||
+        med.medicineName.toLowerCase().includes(query) ||
+        med.description.toLowerCase().includes(query) ||
         med.category.toLowerCase().includes(query);
 
       const matchesRx =
@@ -194,12 +101,12 @@ export default function PharmacyPage() {
 
   // Cart helpers
   const addToCart = (medicine) => {
-    if (!medicine.inStock) return;
+    if (!medicine.instock) return;
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === medicine.id);
+      const existing = prev.find((item) => item.id === medicine._id);
       if (existing) {
         return prev.map((item) =>
-          item.id === medicine.id ? { ...item, qty: item.qty + 1 } : item
+          item.id === medicine._id ? { ...item, qty: item.qty + 1 } : item
         );
       }
       return [...prev, { ...medicine, qty: 1 }];
@@ -210,7 +117,7 @@ export default function PharmacyPage() {
     setCart((prev) =>
       prev
         .map((item) =>
-          item.id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item
+          item._id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item
         )
         .filter((item) => item.qty > 0)
     );
@@ -431,7 +338,7 @@ export default function PharmacyPage() {
 
               return (
                 <div
-                  key={med.id}
+                  key={med._id}
                   className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-300 hover:shadow-md"
                 >
                   <div>
@@ -464,7 +371,7 @@ export default function PharmacyPage() {
                   {/* Metadata + Price + Action */}
                   <div className="mt-5 border-t border-slate-100 pt-4">
                     <div className="mb-3 flex items-center justify-between text-xs text-slate-500">
-                      <span>Pack: {med.form}</span>
+                      <span>Pack: {med.dosage}</span>
                       <span>{med.manufacturer}</span>
                     </div>
 
@@ -476,14 +383,14 @@ export default function PharmacyPage() {
                         </span>
                       </div>
 
-                      {!med.inStock ? (
+                      {med.inStock ? (
                         <span className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-400">
                           Out of Stock
                         </span>
                       ) : qty === 0 ? (
                         <button
                           onClick={() => addToCart(med)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 active:scale-[0.98]"
+                          className="inline-flex items-center gap-1.5 rounded-xl cursor-pointer bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 active:scale-[0.98]"
                         >
                           <Plus className="h-4 w-4" />
                           Add to Cart
@@ -491,7 +398,7 @@ export default function PharmacyPage() {
                       ) : (
                         <div className="inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-2 py-1">
                           <button
-                            onClick={() => updateQty(med.id, -1)}
+                            onClick={() => updateQty(med._id, -1)}
                             aria-label="Decrease quantity"
                             className="rounded-lg p-1 text-teal-700 hover:bg-teal-100"
                           >
@@ -501,7 +408,7 @@ export default function PharmacyPage() {
                             {qty}
                           </span>
                           <button
-                            onClick={() => updateQty(med.id, 1)}
+                            onClick={() => updateQty(med._id, 1)}
                             aria-label="Increase quantity"
                             className="rounded-lg p-1 text-teal-700 hover:bg-teal-100"
                           >
@@ -557,7 +464,7 @@ export default function PharmacyPage() {
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-semibold text-slate-900">{item.name}</h4>
+                          <h4 className="text-sm font-semibold text-slate-900">{item.medicineName}</h4>
                           {item.requiresPrescription && (
                             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                               Rx
