@@ -8,7 +8,7 @@ const pharmacySchema = new mongoose.Schema({
     requiresPrescription:{
         type:Boolean,
         default:false
-    }
+    },
     genericName:{
         type:String,
         required:[true,'Name field cannot be null'],
