@@ -102,31 +102,30 @@ export default function PharmacyPage() {
   }, [searchQuery, selectedCategory, rxFilter]);
 
   // Cart helpers
-  const addToCart = (medicine) => {
-    if (!medicine.instock) return;
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === medicine._id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === medicine._id ? { ...item, qty: item.qty + 1 } : item
-        );
-      }
-      return [...prev, { ...medicine, qty: 1 }];
-    });
-  };
+const addToCart = (medicine) => {
+  if (!medicine.instock) return;
+  setCart((prev) => {
+    const existing = prev.find((item) => item._id === medicine._id);
+    if (existing) {
+      return prev.map((item) =>
+        item._id === medicine._id ? { ...item, qty: item.qty + 1 } : item
+      );
+    }
+    return [...prev, { ...medicine, qty: 1 }];
+  });
+};
 
-  const updateQty = (id, delta) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item._id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item
-        )
-        .filter((item) => item.qty > 0)
-    );
-  };
-
+const updateQty = (id, delta) => {
+  setCart((prev) =>
+    prev
+      .map((item) =>
+        item._id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item
+      )
+      .filter((item) => item.qty > 0)
+  );
+};
   const removeFromCart = (id) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+    setCart((prev) => prev.filter((item) => item._id !== id));
   };
 
   const getItemQty = (id) => cart.find((item) => item.id === id)?.qty || 0;
@@ -461,7 +460,7 @@ export default function PharmacyPage() {
                 <div className="space-y-4">
                   {cart.map((item) => (
                     <div
-                      key={item.id}
+                      key={item._id}
                       className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
                     >
                       <div className="flex-1">
@@ -479,14 +478,14 @@ export default function PharmacyPage() {
 
                         <div className="mt-2.5 flex items-center gap-2">
                           <button
-                            onClick={() => updateQty(item.id, -1)}
+                            onClick={() => updateQty(item._id, -1)}
                             className="rounded-md border border-slate-200 p-1 text-slate-600 hover:bg-slate-100"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
                           <span className="text-xs font-bold">{item.qty}</span>
                           <button
-                            onClick={() => updateQty(item.id, 1)}
+                            onClick={() => updateQty(item._id, 1)}
                             className="rounded-md border border-slate-200 p-1 text-slate-600 hover:bg-slate-100"
                           >
                             <Plus className="h-3 w-3" />
@@ -499,7 +498,7 @@ export default function PharmacyPage() {
                           KES {(item.price * item.qty).toLocaleString()}
                         </span>
                         <button
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeFromCart(item._id)}
                           aria-label="Remove item"
                           className="text-slate-400 hover:text-rose-600"
                         >
