@@ -53,8 +53,9 @@ const pharmacySchema = new mongoose.Schema({
         default:0,
     },
     barcode:{
-        type:Array,
-        required:false
+        type:String,
+        required:true,
+        unique:true
     },
     sku:{
         type:String,

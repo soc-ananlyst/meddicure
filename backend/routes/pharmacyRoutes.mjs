@@ -164,7 +164,7 @@ router.post('/api/pharmacy/add',adminMiddleware,upload.fields([{name:'image1',ma
 // create or add medicine to the pharmacy model
 router.post('/api/meds/add',adminMiddleware,async(request,response)=>{
     try {
-        const {medicineName,description,drugType,dosage,manufacturer,expirationDate,category,price,instock,sku,barcode} = request.body
+        const {name,genericName,requiresPrescription,description,drugType,dosage,manufacturer,expirationDate,category,price,instock,sku,barcode} = request.body
 
         console.log(request.body)
 
@@ -174,7 +174,8 @@ router.post('/api/meds/add',adminMiddleware,async(request,response)=>{
             return response.status(400).json({success:false,message:"All fields are required"})
         */
         const requiredStringFields = [
-          ["medicineName", medicineName],
+          ["name", name],
+          ["genericName", genericName],
           ["description", description],
           ["drugType", drugType],
           ["dosage", dosage],
@@ -230,13 +231,15 @@ router.post('/api/meds/add',adminMiddleware,async(request,response)=>{
         }
 
 
-        const medicine = await pharmacy.findOne({medicineName})
+        const medicine = await pharmacy.findOne({barcode})
 
         if(medicine)
-            return response.status(400).json({success:false,message:`Medicine with name ${medicineName} already exists`})
+            return response.status(409).json({success:false,message:`Medicine with barcode ${barcode} already exists`})
 
         const newMedicine = new pharmacy({
-            medicineName:medicineName.trim(),
+            name:name.trim(),
+            genericName:genericName.trim(),
+            requiresPrescription:requiresPrescription,
             description:description.trim(),
             drugType:drugType.trim(),
             dosage:dosage.trim(),

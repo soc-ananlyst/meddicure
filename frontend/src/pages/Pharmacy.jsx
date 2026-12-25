@@ -80,13 +80,15 @@ export default function PharmacyPage() {
   // Filtered medicine list
   const filteredMedicines = useMemo(() => {
     return MEDICINES.filter((med) => {
+      if (!med) return false; // Skip if med is undefined or null
+
       const matchesCategory =
         selectedCategory === 'All' || med.category === selectedCategory;
 
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
-        med.medicineName.toLowerCase().includes(query) ||
+        med.name.toLowerCase().includes(query) ||
         med.description.toLowerCase().includes(query) ||
         med.category.toLowerCase().includes(query);
 
@@ -171,7 +173,7 @@ export default function PharmacyPage() {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-                Online Pharmacy
+                Tend Pharmacy
               </h1>
               <p className="hidden text-xs text-slate-500 sm:block">
                 Licensed medications &bull; Same-day dispatch &bull; Pharmacist verified
@@ -334,7 +336,7 @@ export default function PharmacyPage() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredMedicines.map((med) => {
-              const qty = getItemQty(med.id);
+              const qty = getItemQty(med._id);
 
               return (
                 <div
@@ -383,7 +385,7 @@ export default function PharmacyPage() {
                         </span>
                       </div>
 
-                      {med.inStock ? (
+                      {med.available ? (
                         <span className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-400">
                           Out of Stock
                         </span>
@@ -464,7 +466,7 @@ export default function PharmacyPage() {
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-semibold text-slate-900">{item.medicineName}</h4>
+                          <h4 className="text-sm font-semibold text-slate-900">{item.name}</h4>
                           {item.requiresPrescription && (
                             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                               Rx
