@@ -53,7 +53,7 @@ router.post("/api/cart/add", verifyCart, async (request, response) => {
 router.get("/api/cart", verifyCart, async (request, response) => {
     try {
         const guestId = request.guestId;
-        let cart = await Cart.findOne({ guestId }).populate('items.productId');
+        let cart = await Cart.findOne({ guestId });
         if(!cart)
         {
             cart = new Cart({
