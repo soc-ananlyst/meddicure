@@ -11,7 +11,7 @@ const verifyCart = (req,res,next)=>{
         return next;
     }
     console.log(req.headers);
-    const guestId = req.headers['x-guest-id'] || req.headers['X-Guest-Id'] || req.headers['x-Guest-Id'];
+    const guestId = req.headers['x-Guest-Id'].split(' ')[1];
     // let guestId = req.headers['x-Guest-Id'];
 
     if(!guestId)

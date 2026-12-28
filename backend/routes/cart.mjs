@@ -62,7 +62,8 @@ router.get("/api/cart", verifyCart, async (request, response) => {
             })
         }
         response.status(200).json({
-            message:"Cart retrieved successfully",
+            success:true,
+            message:"Cart retrieved successfully",cart:
             cart
         })
     } catch (error) {
