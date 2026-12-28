@@ -51,7 +51,7 @@ router.post("/api/cart/add", attachCart, async (request, response) => {
 
 
 // Route to get the cart for the authenticated user or guest user
-router.get("/api/cart", attachCart, async (request, response) => {
+router.get("/api/cart",userMiddleware, attachCart, async (request, response) => {
     try {
         const guestId = request.guestId;
         let cart = await Cart.findOne({ guestId });
