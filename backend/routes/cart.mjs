@@ -52,7 +52,8 @@ router.post("/api/cart/add", verifyCart, async (request, response) => {
 // Route to get the cart for the authenticated user or guest user
 router.get("/api/cart", verifyCart, async (request, response) => {
     try {
-        let cart = await Cart.findOne(request.cartFilter).populate('items.productId');
+        const guestId = request.guestId;
+        let cart = await Cart.findOne({ guestId }).populate('items.productId');
         if(!cart)
         {
             cart = new Cart({
