@@ -19,6 +19,10 @@ import passport from "passport";
 import Review from "../models/reviews.mjs";
 import session from "express-session";
 import userLock from "../middleware/userLock.mjs";
+import verifyCart from "../middleware/guestSession.mjs";
+import Cart from "../models/cart.mjs";
+import {mergeCart} from "./cart.mjs";
+
 const router = Router()
 
 
@@ -215,6 +219,16 @@ router.post('/api/users/auth',userLock,checkSchema(loginValidator),async(request
 
 
         const token = generateJwtToken(payload)
+
+        // init the cart or merge the cart if the user has a guest cart
+
+        const cart = await mergeCart(request, response, user._id);
+
+        if (cart) {
+            console.log("Cart merged successfully:", cart);
+        } else {
+            console.log("No cart to merge or create.");
+        }
 
         return response.json({success:true,token:token,type:'Bearer'})
 

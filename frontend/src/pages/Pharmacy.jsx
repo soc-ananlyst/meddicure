@@ -2,6 +2,7 @@ import React, { useState, useMemo,useContext,useEffect } from 'react';
 import axios from 'axios'
 import {ShopContext} from "../context/ShopContext"
 import {toast} from 'react-toastify'
+import crypto from 'crypto'
 
 import {
   Search,
@@ -18,6 +19,7 @@ import {
   ArrowRight,
   SlidersHorizontal,
 } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
 
 // Sample medicine catalog (replace with your API fetch)
 
@@ -45,7 +47,7 @@ export default function PharmacyPage() {
   const [prescriptionFile, setPrescriptionFile] = useState(null);
   const [medicines,setMedicines] = useState([])
 
-  const {backendUrl} = useContext(ShopContext)
+  const {backendUrl,token} = useContext(ShopContext)
 
   const path = window.location.pathname
 
@@ -100,6 +102,85 @@ export default function PharmacyPage() {
       return matchesCategory && matchesSearch && matchesRx;
     });
   }, [searchQuery, selectedCategory, rxFilter]);
+
+
+  //get the cart from tempcart from the backend using guest session id and merge it with the current cart if the user is logged in
+
+  const getGuestId = () => {
+    let guestId = localStorage.getItem('guestId');
+    if (!guestId) {
+      guestId = crypto.randomUUID();
+      localStorage.setItem('guestId', guestId);
+      return guestId;
+    }
+    return guestId;
+  };
+ const api = axios.create({
+    baseURL: backendUrl,
+  });
+
+  api.interceptors.request.use((config) => {
+    const cart_token = token; // Replace with your actual token retrieval logic
+    if (cart_token) {
+      config.headers['authorization'] = `Bearer ${cart_token}`;
+    }else {
+      const guestId = getGuestId();
+      config.headers['X-Guest-Id'] = guestId;
+    }
+    return config;
+  });
+
+
+//add to cart temp
+
+const addToCartTemp = async (medicine) => {
+  if (!medicine.inStock) return;
+
+  try {
+    const response = await api.post('/api/cart/add', {
+      productId: medicine._id,
+      qty: 1,
+    });
+
+    if (response.data.success) {
+      setCart((prev) => {
+        const existing = prev.find((item) => item._id === medicine._id);
+        if (existing) {
+          return prev.map((item) =>
+            item._id === medicine._id ? { ...item, qty: item.qty + 1 } : item
+          );
+        }
+        return [...prev, { ...medicine, qty: 1 }];
+      });
+    } else {
+      toast.error(response.data.message || 'Failed to add to cart');
+    }
+  } catch (error) {
+    console.error('Error adding to cart:', error);
+    toast.error('An error occurred while adding to cart');
+  }
+};
+
+// fectch cart from backend and set it to the cart state
+const fetchCart = async () => {
+  try {
+    const response = await api.get('/api/cart');
+    if (response.data.success) {
+      setCart(response.data.cart.items);
+    } else {
+      toast.error(response.data.message || 'Failed to fetch cart');
+    }
+  } catch (error) {
+    console.error('Error fetching cart:', error);
+    toast.error('An error occurred while fetching cart');
+  }
+};
+
+
+
+useEffect(() => {
+  fetchCart();
+}, []); // Fetch cart whenever the token changes (user logs in or out),
 
   // Cart helpers
 const addToCart = (medicine) => {
@@ -168,7 +249,7 @@ const updateQty = (id, delta) => {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <Pill className="h-5 w-5" />
+              <Pill className="h-5 w-5"  />
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
@@ -390,7 +471,7 @@ const updateQty = (id, delta) => {
                         </span>
                       ) : qty === 0 ? (
                         <button
-                          onClick={() => addToCart(med)}
+                          onClick={() => addToCartTemp(med)}
                           className="inline-flex items-center gap-1.5 rounded-xl cursor-pointer bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 active:scale-[0.98]"
                         >
                           <Plus className="h-4 w-4" />

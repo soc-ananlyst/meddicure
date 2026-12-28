@@ -2,9 +2,156 @@ import { Router } from "express";
 import userMiddleware from "../middleware/userMiddleware.mjs";
 import pharmacy from "../models/pharmacy.mjs"; // Assuming you have a pharmacy model to check product existence
 import User from "../models/users.mjs"; // Assuming you have a user model to manage user data
+import Cart from "../models/cart.mjs";
 
+import verifyCart from "../middleware/guestSession.mjs"; // Import the verifyCart middleware
 
 const router = Router();
+
+router.post("/api/cart/add", verifyCart, async (request, response) => {
+
+    try {
+        const {productId,quantity} = request.body
+
+        let cart = Cart.findOne(request.cartFilter);
+
+        if(!cart)
+        {
+                cart = new Cart({
+                ...request.cartFilter,
+                items:[],
+                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
+            })
+        }
+
+        const existing = cart.items.find(item => item.productId.toString() === productId);
+
+        if(existing)
+        {
+            existing.quantity += quantity;
+        }
+        else
+        {
+            cart.items.push({productId,quantity});
+        }
+
+        await cart.save();
+
+        response.status(200).json({
+            message:"Cart updated successfully",
+            cart
+        })
+
+
+    } catch (error) {
+        
+    }
+});
+
+
+// Route to get the cart for the authenticated user or guest user
+router.get("/api/cart", verifyCart, async (request, response) => {
+    try {
+        let cart = await Cart.findOne(request.cartFilter).populate('items.productId');
+        if(!cart)
+        {
+            cart = new Cart({
+                ...request.cartFilter,
+                items:[],
+                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
+            })
+        }
+        response.status(200).json({
+            message:"Cart retrieved successfully",
+            cart
+        })
+    } catch (error) {
+        console.error("Error retrieving cart:", error);
+        response.status(500).json({success:false,message:"Error retrieving cart"})
+    }
+});
+
+
+
+//initialize cart or merge cart if user is authenticated
+export const mergeCart = async (req,res,userId)=>{
+    try {
+        const guestId = req.cookies?.guestId;
+
+        if(!guestId)
+        {
+            return;
+        }
+
+        const guestCart = await Cart.findOne({guestId});
+
+        if(!guestCart  || guestCart.items.length === 0)
+        {
+            return;
+        }
+
+        let userCart = await Cart.findOne({userId});
+
+        if(!userCart)
+        {
+            userCart = new Cart({
+                userId,
+                items:[],
+                expiresAt:null
+            })
+        }
+
+        guestCart.items.forEach(guestItem=>{
+            const existing = userCart.items.find(item => item.productId.toString() === guestItem.productId.toString());
+            if(existing)
+            {
+                existing.quantity += guestItem.quantity;
+            }
+            else
+            {
+                userCart.items.push(guestItem);
+            }
+        })
+
+        await userCart.save();
+        await guestCart.deleteOne();
+        res.removeCookie('guestId'); // Remove the guestId cookie after merging
+        res.status(200).json({
+            success: true,
+            message: "Carts merged successfully",
+            cart: userCart
+        });
+    } catch (error) {
+        console.error("Error merging carts:", error);
+        res.status(500).json({ success:false, message: "Error merging carts" });
+    }
+}
+
+router.get("/api/cart",verifyCart,async(req,res)=>{
+    try {
+        let cart = await Cart.findOne(req.cartFilter).populate('items.productId');
+        if(!cart)
+        {
+
+            return cart = new Cart({
+                ...req.cartFilter,
+                items:[],
+                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
+            })
+        }
+        res.status(200).json({
+            success:true,
+            message:"Cart retrieved successfully",cart:cart
+        })
+    } catch (error) {
+        console.error("Error retrieving cart:", error);
+        res.status(500).json({success:false,message:"Error retrieving cart"})
+    }
+});
+
+
+
+
 
 // Route to get user's cart
 // This route retrieves the cart data for the authenticated user

@@ -9,13 +9,18 @@ import swaggerSpec from './utils/swagger.mjs'
 import swaggerUi from 'swagger-ui-express'
 import session from 'express-session'
 import MongoStore from 'connect-mongo'
+import cookieParser from 'cookie-parser'
 
 const app = express()
 const mongoUri = process.env.MONGODB_URI ?? process.env.MONGODB
 app.set('trust proxy', 1)
 connectV2()
-app.use(cors())
+app.use(cors({
+    origin: process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : 'https://meddicure.vercel.app/',
+    allowHeaders: ['Content-Type', 'Authorization','guestId'],
+}))
 app.use(express.json())
+app.use(cookieParser()) 
 
 app.use(async (request, response, next) => {
     try {
@@ -37,7 +42,7 @@ app.use(session({
         collectionName: 'sessions'
     }),
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true,
     cookie: {
         maxAge: 360000,
         sameSite: isProduction ? 'none' : 'lax',
