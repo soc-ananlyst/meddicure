@@ -11,14 +11,31 @@ import session from 'express-session'
 import MongoStore from 'connect-mongo'
 import cookieParser from 'cookie-parser'
 
+
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "https://meddicure.vercel.app", // add your deployed frontend origin
+]);
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow non-browser / server-to-server requests with no Origin header
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`Not allowed by CORS: ${origin}`));
+  },
+  credentials: true, // required if using cookies / express-session
+  methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-Guest-Id"],
+};
+
+
 const app = express()
 const mongoUri = process.env.MONGODB_URI ?? process.env.MONGODB
 app.set('trust proxy', 1)
 connectV2()
-app.use(cors({
-    origin: process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : 'https://meddicure.vercel.app/',
-    allowHeaders: ['Content-Type', 'Authorization','X-Guest-Id'],
-}))
+app.use(cors(corsOptions))
 app.use(express.json())
 app.use(cookieParser()) 
 
