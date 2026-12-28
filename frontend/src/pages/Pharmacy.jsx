@@ -2,7 +2,7 @@ import React, { useState, useMemo,useContext,useEffect } from 'react';
 import axios from 'axios'
 import {ShopContext} from "../context/ShopContext"
 import {toast} from 'react-toastify'
-import crypto from 'crypto'
+
 
 import {
   Search,
@@ -60,7 +60,7 @@ export default function PharmacyPage() {
       if(response.data.success)
       {
         setMedicines(response.data.medicines)
-        console.log(medicines)
+        //console.log(medicines)
       }else
       {
         toast.error(response.data.message)
@@ -125,7 +125,7 @@ export default function PharmacyPage() {
       config.headers['authorization'] = `Bearer ${cart_token}`;
     }else {
       const guestId = getGuestId();
-      config.headers['X-Guest-Id'] = guestId;
+      config.headers['x-Guest-Id'] = guestId;
     }
     return config;
   });

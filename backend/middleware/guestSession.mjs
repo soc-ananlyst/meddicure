@@ -10,7 +10,7 @@ const verifyCart = (req,res,next)=>{
         req.cartFilter = {userId:req.user._id}
         return next;
     }
-
+    console.log(req.headers);
     let guestId = req.headers['x-Guest-Id'];
 
     if(!guestId)
