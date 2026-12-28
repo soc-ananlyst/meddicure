@@ -5,10 +5,11 @@ import User from "../models/users.mjs"; // Assuming you have a user model to man
 import Cart from "../models/cart.mjs";
 
 import verifyCart from "../middleware/guestSession.mjs"; // Import the verifyCart middleware
+import attachCart from "../middleware/userMiddleware.mjs" 
 
 const router = Router();
 
-router.post("/api/cart/add", verifyCart, async (request, response) => {
+router.post("/api/cart/add", attachCart, async (request, response) => {
 
     try {
         const {productId,quantity} = request.body
@@ -50,7 +51,7 @@ router.post("/api/cart/add", verifyCart, async (request, response) => {
 
 
 // Route to get the cart for the authenticated user or guest user
-router.get("/api/cart", verifyCart, async (request, response) => {
+router.get("/api/cart", attachCart, async (request, response) => {
     try {
         const guestId = request.guestId;
         let cart = await Cart.findOne({ guestId });

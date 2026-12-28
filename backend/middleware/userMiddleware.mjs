@@ -31,4 +31,36 @@ const userMiddleware  = async(request,response,next)=>{
     }
 }
 
+export const attachCart = async(request,response,next)=>{
+
+    try{
+
+        if(request.user)
+        {
+            request.cartFilter = {userId:request.user._id}
+            return next();
+        }
+
+        //guest user identity fix and check
+
+        let guestId = request.headers['x-Guest-Id']
+
+        if(!guestId)
+        {
+            response.status(400).json({success:false,message:"Guest header not found in the request"})
+        }
+
+        request.guestId = guestId
+        request.cartFilter = {guestId}
+        next();
+
+
+    }catch(error)
+    {
+        console.log(error)
+        response.status(500).json({success:false,message:"Could not attach cart"})
+
+    }
+}
+
 export default userMiddleware
