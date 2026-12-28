@@ -27,7 +27,9 @@ const userMiddleware  = async(request,response,next)=>{
         next()
     } catch (error) {
 
+        request.user = null
         return response.json({succes:false,errorMessage:"JWT Bearer provided is invalid or Expired"})
+
     }
 }
 
