@@ -127,6 +127,7 @@ export default function PharmacyPage() {
       const guestId = getGuestId();
       config.headers['x-guest-id'] = guestId;
     }
+    config.headers['withCredentials'] = true;
     return config;
   });
 

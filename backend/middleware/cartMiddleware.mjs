@@ -1,6 +1,6 @@
 import { request, response } from 'express'
 import jwt from 'jsonwebtoken'
-
+import crypto from 'crypto'
 
 const cartMiddleware  = async(request,response,next)=>{
     const authorizationHeader = request.headers.authorization
@@ -49,7 +49,8 @@ export const attachCart = async(request,response,next)=>{
 
         if(!guestId)
         {
-            return response.status(400).json({success:false,message:"Guest header not found in the request"})
+            const id = crypto.randomUUID();
+            response.setHeader('x-guest-id',id);
         }
 
         request.guestId = guestId

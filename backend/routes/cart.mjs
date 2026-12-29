@@ -15,7 +15,7 @@ router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response)
     try {
         const {productId,quantity} = request.body
 
-        let cart = Cart.findOne(request.cartFilter);
+        let cart =await Cart.findOne(request.cartFilter);
 
         if(!cart)
         {
@@ -34,18 +34,24 @@ router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response)
         }
         else
         {
-            cart.items.push({productId,quantity});
+            cart.items.push({productId: new Object(productId),quantity});
         }
 
         await cart.save();
 
         response.status(200).json({
+            success:true,
             message:"Cart updated successfully",
             cart
         })
 
 
     } catch (error) {
+        console.error("Error adding to cart:", error);
+        return response.status(500).json({
+            success: false,
+            message: "Error adding to cart"
+        });
         
     }
 });
