@@ -49,8 +49,6 @@ export default function PharmacyPage() {
 
   const {backendUrl,token} = useContext(ShopContext)
 
-  const path = window.location.pathname
-
   const fetchMedicines =async()=>{
     try{
       const response = await axios.get(backendUrl + '/api/meds/all',{headers:{
@@ -60,7 +58,6 @@ export default function PharmacyPage() {
       if(response.data.success)
       {
         setMedicines(response.data.medicines)
-        //console.log(medicines)
       }else
       {
         toast.error(response.data.message)
@@ -69,12 +66,13 @@ export default function PharmacyPage() {
     }catch(error)
     {
         console.log(error)
+        toast.error(error.response?.data?.message || 'Failed to load medicines')
     }
   }
 
   useEffect(()=>{
     fetchMedicines();
-  },[medicines])
+  }, [backendUrl])
 
   const MEDICINES = medicines
 
@@ -90,9 +88,10 @@ export default function PharmacyPage() {
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
-        med.name.toLowerCase().includes(query) ||
-        med.description.toLowerCase().includes(query) ||
-        med.category.toLowerCase().includes(query);
+        med.name?.toLowerCase().includes(query) ||
+        med.genericName?.toLowerCase().includes(query) ||
+        med.description?.toLowerCase().includes(query) ||
+        med.category?.toLowerCase().includes(query);
 
       const matchesRx =
         rxFilter === 'all' ||
@@ -101,7 +100,7 @@ export default function PharmacyPage() {
 
       return matchesCategory && matchesSearch && matchesRx;
     });
-  }, [searchQuery, selectedCategory, rxFilter]);
+  }, [MEDICINES, searchQuery, selectedCategory, rxFilter]);
 
 
   //get the cart from tempcart from the backend using guest session id and merge it with the current cart if the user is logged in
@@ -115,33 +114,37 @@ export default function PharmacyPage() {
     }
     return guestId;
   };
- const api = axios.create({
-    baseURL: backendUrl,
-  });
+ const api = useMemo(() => {
+    const instance = axios.create({
+      baseURL: backendUrl,
+    });
 
-  api.interceptors.request.use((config) => {
-    const cart_token = localStorage.getItem('token'); // Replace with your actual token retrieval logic
-    if (cart_token && cart_token !== 'null' && cart_token !== 'undefined') {
-      config.headers['Authorization'] = `Bearer ${cart_token}`;
-    }else {
-      delete config.headers['Authorization']
-      const guestId = getGuestId();
-      config.headers['x-guest-id'] = guestId;
-    }
-    
-    return config;
-  });
+    instance.interceptors.request.use((config) => {
+      const cart_token = localStorage.getItem('token');
+      if (cart_token && cart_token !== 'null' && cart_token !== 'undefined') {
+        config.headers['Authorization'] = `Bearer ${cart_token}`;
+        delete config.headers['x-guest-id'];
+      } else {
+        delete config.headers['Authorization'];
+        config.headers['x-guest-id'] = getGuestId();
+      }
+
+      return config;
+    });
+
+    return instance;
+  }, [backendUrl]);
 
 
 //add to cart temp
 
 const addToCartTemp = async (medicine) => {
-  if (!medicine.inStock) return;
+  if (!medicine.instock || medicine.instock <= 0) return;
 
   try {
     const response = await api.post('/api/cart/add', {
       productId: medicine._id,
-      qty: 1,
+      quantity: 1,
     });
 
     if (response.data.success) {
@@ -159,7 +162,7 @@ const addToCartTemp = async (medicine) => {
     }
   } catch (error) {
     console.error('Error adding to cart:', error);
-    toast.error('An error occurred while adding to cart');
+    toast.error(error.response?.data?.message || 'An error occurred while adding to cart');
   }
 };
 
@@ -169,20 +172,20 @@ const fetchCart = async () => {
     const response = await api.get('/api/tmp/cart');
     if (response.data.success) {
 
-      const back_items = response.data.cart.items || []
+      const back_items = response.data.cart?.items || []
 
-      const converted = back_items.map(item=>({
-        ...item.productId,
-        qty:item.quantity
-      }))
+      const converted = back_items
+        .filter(item => item?.productId)
+        .map(item=>({
+          ...item.productId,
+          qty:item.quantity
+        }))
       setCart(converted);
-      toast.success(response.data.message);
     } else {
       toast.error(response.data.message || 'Failed to fetch cart');
     }
   } catch (error) {
     console.error('Error fetching cart:', error);
-    toast.error('An error occurred while fetching cart');
   }
 };
 
@@ -190,11 +193,11 @@ const fetchCart = async () => {
 
 useEffect(() => {
   fetchCart();
-}, []); // Fetch cart whenever the token changes (user logs in or out),
+}, [api, token]); // Fetch cart whenever the user identity changes
 
   // Cart helpers
 const addToCart = (medicine) => {
-  if (!medicine.instock) return;
+  if (!medicine.instock || medicine.instock <= 0) return;
   setCart((prev) => {
     const existing = prev.find((item) => item._id === medicine._id);
     if (existing) {
@@ -219,7 +222,7 @@ const updateQty = (id, delta) => {
     setCart((prev) => prev.filter((item) => item._id !== id));
   };
 
-  const getItemQty = (id) => cart.find((item) => item.id === id)?.qty || 0;
+  const getItemQty = (id) => cart.find((item) => item._id === id)?.qty || 0;
 
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
@@ -233,8 +236,8 @@ const updateQty = (id, delta) => {
     }
     // Wire this payload to your Express / MongoDB orders endpoint
     const orderPayload = {
-      items: cart.map(({ id, name, qty, price, requiresPrescription }) => ({
-        medicineId: id,
+      items: cart.map(({ _id, name, qty, price, requiresPrescription }) => ({
+        medicineId: _id,
         name,
         qty,
         price,
