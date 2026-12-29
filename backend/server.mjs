@@ -14,7 +14,8 @@ import cookieParser from 'cookie-parser'
 
 const allowedOrigins = new Set([
   "http://localhost:5173",
-  "https://meddicure.vercel.app", // add your deployed frontend origin
+  "https://meddicure.vercel.app", 
+  "https://meddicure-cleb6gxyh-javaking254-7815.vercel.app"// add your deployed frontend origin
 ]);
 
 const corsOptions = {
