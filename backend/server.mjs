@@ -11,6 +11,9 @@ import session from 'express-session'
 import MongoStore from 'connect-mongo'
 import cookieParser from 'cookie-parser'
 
+const allOrigins = new Set([
+    "*"
+])
 
 const allowedOrigins = new Set([
   "http://localhost:5173",
@@ -21,7 +24,7 @@ const allowedOrigins = new Set([
 const corsOptions = {
   origin(origin, callback) {
     // Allow non-browser / server-to-server requests with no Origin header
-    if (!origin || allowedOrigins.has(origin)) {
+    if (!origin || allOrigins.has(origin)) {
       return callback(null, true);
     }
     return callback(new Error(`Not allowed by CORS: ${origin}`));
