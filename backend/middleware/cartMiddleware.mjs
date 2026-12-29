@@ -50,7 +50,7 @@ export const attachCart = async(request,response,next)=>{
         if(!guestId)
         {
             guestId = crypto.randomUUID();
-            response.setHeader('x-guest-id',id);
+            response.setHeader('x-guest-id',guestId);
         }
 
         request.guestId = guestId

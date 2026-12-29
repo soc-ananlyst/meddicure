@@ -120,7 +120,7 @@ export default function PharmacyPage() {
   });
 
   api.interceptors.request.use((config) => {
-    const cart_token = token; // Replace with your actual token retrieval logic
+    const cart_token = localStorage.getItem('token'); // Replace with your actual token retrieval logic
     if (cart_token && cart_token !== 'null' && cart_token !== 'undefined') {
       config.headers['Authorization'] = `Bearer ${cart_token}`;
     }else {
