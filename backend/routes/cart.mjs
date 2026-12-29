@@ -58,7 +58,7 @@ router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response)
 
 
 // Route to get the cart for the authenticated user or guest user
-router.get("/api/cart",cartMiddleware, attachCart, async (request, response) => {
+router.get("/api/tmp/cart",cartMiddleware, attachCart, async (request, response) => {
     try {
         const filter = request.cartFilter;
         let cart = await Cart.findOne(filter);

@@ -166,7 +166,7 @@ const addToCartTemp = async (medicine) => {
 // fectch cart from backend and set it to the cart state
 const fetchCart = async () => {
   try {
-    const response = await api.get('/api/cart');
+    const response = await api.get('/api/tmp/cart');
     if (response.data.success) {
 
       const back_items = response.data.cart.items || []
