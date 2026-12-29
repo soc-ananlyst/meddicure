@@ -2,27 +2,23 @@ import session from "express-session";
 import crypto from "crypto";
 
 
-const verifyCart = (req,res,next)=>{
-    
-    // check whether user is authenticated and populate the id field to assign cart real user
-    if(req.user)
-    {
-        req.cartFilter = {userId:req.user._id}
-        return next;
-    }
-    console.log(req.headers);
-    const guestId = req.headers['x-Guest-Id'];
-    // let guestId = req.headers['x-Guest-Id'];
+const verifyCart = (req, res, next) => {
+    const decodedId = req.user?.payload?.id || req.user?.id || req.user?._id
 
-    if(!guestId)
-    {
-        return res.json({success:false,message:"Guest ID not found in headers"})
-
+    if (decodedId) {
+        req.cartFilter = { userId: decodedId }
+        return next()
     }
 
-    req.guestId = guestId;
-    req.cartFilter = {guestId};
-    next();
+    const guestId = req.headers['x-guest-id']
+
+    if (!guestId) {
+        return res.status(400).json({ success: false, message: "Guest ID not found in headers" })
+    }
+
+    req.guestId = guestId
+    req.cartFilter = { guestId }
+    return next()
 }
 
 

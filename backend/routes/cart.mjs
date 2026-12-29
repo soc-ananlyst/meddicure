@@ -1,174 +1,150 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import userMiddleware from "../middleware/userMiddleware.mjs";
-import cartMiddleware from "../middleware/cartMiddleware.mjs";
-import pharmacy from "../models/pharmacy.mjs"; // Assuming you have a pharmacy model to check product existence
-import User from "../models/users.mjs"; // Assuming you have a user model to manage user data
+import cartMiddleware, { attachCart } from "../middleware/cartMiddleware.mjs";
+import pharmacy from "../models/pharmacy.mjs";
+import User from "../models/users.mjs";
 import Cart from "../models/cart.mjs";
 
-import verifyCart from "../middleware/guestSession.mjs"; // Import the verifyCart middleware
-import attachCart from "../middleware/cartMiddleware.mjs" 
+import verifyCart from "../middleware/guestSession.mjs";
 
 const router = Router();
 
-router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response) => {
-
+router.post("/api/cart/add", cartMiddleware, attachCart, async (request, response) => {
     try {
-        const {productId,quantity} = request.body
+        const { productId, quantity = 1 } = request.body;
 
-        let cart =await Cart.findOne(request.cartFilter);
+        if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
+            return response.status(400).json({ success: false, message: "Invalid product ID" });
+        }
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            return response.status(400).json({ success: false, message: "Quantity must be a positive integer" });
+        }
 
-        console.log(request.cartFilter)
+        const product = await pharmacy.findById(productId);
+        if (!product) {
+            return response.status(404).json({ success: false, message: "Product not found" });
+        }
 
-        if(!cart)
-        {
+        let cart = await Cart.findOne(request.cartFilter);
+        if (!cart) {
             cart = new Cart({
-            ...request.cartFilter,
-            items:[],
-                
-            })
-            await cart.save();
-        }   
+                ...request.cartFilter,
+                items: [],
+                expiresAt: request.cartFilter.guestId
+                    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                    : null
+            });
+        }
 
         const existing = cart.items.find(item => item.productId.toString() === productId);
-
-        if(existing)
-        {
+        if (existing) {
             existing.quantity += quantity;
-            
-
+        } else {
+            cart.items.push({ productId: new mongoose.Types.ObjectId(productId), quantity });
         }
-        else
-        {
-            cart.items.push({productId: new Object(productId),quantity});
-        }
-
-
 
         await cart.save();
 
-        response.status(200).json({
-            success:true,
-            message:"Cart updated successfully",
+        return response.status(200).json({
+            success: true,
+            message: "Cart updated successfully",
             cart
-        })
-
-
+        });
     } catch (error) {
         console.error("Error adding to cart:", error);
-        return response.status(500).json({
-            success: false,
-            message: "Error adding to cart"
-        });
-        
+        return response.status(500).json({ success: false, message: "Error adding to cart" });
     }
 });
 
 
 // Route to get the cart for the authenticated user or guest user
-router.get("/api/tmp/cart",cartMiddleware,attachCart, async (request, response) => {
+router.get("/api/tmp/cart", cartMiddleware, attachCart, async (request, response) => {
     try {
-        const filter = request.cartFilter;
-        let cart = await Cart.findOne(filter);
-        if(!cart)
-        {
+        let cart = await Cart.findOne(request.cartFilter).populate("items.productId");
+        if (!cart) {
             cart = new Cart({
                 ...request.cartFilter,
-                items:[],
-            })
-
+                items: [],
+                expiresAt: request.cartFilter.guestId
+                    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                    : null
+            });
             await cart.save();
         }
-        response.status(200).json({
-            success:true,
-            message:"Cart retrieved successfully",cart:
+
+        return response.status(200).json({
+            success: true,
+            message: "Cart retrieved successfully",
             cart
-        })
+        });
     } catch (error) {
-        throw new Error("Error retrieving cart:", error);
-        //response.status(500).json({success:false,message:"Error retrieving cart"})
+        console.error("Error retrieving cart:", error);
+        return response.status(500).json({ success: false, message: "Error retrieving cart" });
     }
 });
-
 
 
 //initialize cart or merge cart if user is authenticated
-export const mergeCart = async (req,res,userId)=>{
+export const mergeCart = async (req, res, userId) => {
     try {
-        const guestId = req.guestId;
+        const guestId = req.guestId || req.headers['x-guest-id'];
+        if (!guestId) return null;
 
-        if(!guestId)
-        {
-            return;
+        const guestCart = await Cart.findOne({ guestId });
+        if (!guestCart || guestCart.items.length === 0) return null;
+
+        let userCart = await Cart.findOne({ userId });
+        if (!userCart) {
+            userCart = new Cart({ userId, items: [], expiresAt: null });
         }
 
-        const guestCart = await Cart.findOne({guestId});
-
-        if(!guestCart  || guestCart.items.length === 0)
-        {
-            return;
-        }
-
-        let userCart = await Cart.findOne({userId});
-
-        if(!userCart)
-        {
-            userCart = new Cart({
-                userId,
-                items:[],
-                expiresAt:null
-            })
-        }
-
-        guestCart.items.forEach(guestItem=>{
-            const existing = userCart.items.find(item => item.productId.toString() === guestItem.productId.toString());
-            if(existing)
-            {
+        for (const guestItem of guestCart.items) {
+            const existing = userCart.items.find(item =>
+                item.productId.toString() === guestItem.productId.toString()
+            );
+            if (existing) {
                 existing.quantity += guestItem.quantity;
+            } else {
+                userCart.items.push({
+                    productId: guestItem.productId,
+                    quantity: guestItem.quantity
+                });
             }
-            else
-            {
-                userCart.items.push(guestItem);
-            }
-        })
+        }
 
         await userCart.save();
         await guestCart.deleteOne();
-        res.removeCookie('guestId'); // Remove the guestId cookie after merging
-        res.status(200).json({
-            success: true,
-            message: "Carts merged successfully",
-            cart: userCart
-        });
+        return userCart;
     } catch (error) {
         console.error("Error merging carts:", error);
-        res.status(500).json({ success:false, message: "Error merging carts" });
+        throw error;
     }
 }
 
-router.get("/api/cart",verifyCart,async(req,res)=>{
+router.get("/api/cart", cartMiddleware, attachCart, async (req, res) => {
     try {
-        let cart = await Cart.findOne(req.cartFilter).populate('items.productId');
-        if(!cart)
-        {
-
-            return cart = new Cart({
+        let cart = await Cart.findOne(req.cartFilter).populate("items.productId");
+        if (!cart) {
+            cart = new Cart({
                 ...req.cartFilter,
-                items:[],
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
-            })
+                items: [],
+                expiresAt: req.cartFilter.guestId
+                    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                    : null
+            });
+            await cart.save();
         }
-        res.status(200).json({
-            success:true,
-            message:"Cart retrieved successfully",cart:cart
-        })
+        return res.status(200).json({
+            success: true,
+            message: "Cart retrieved successfully",
+            cart
+        });
     } catch (error) {
         console.error("Error retrieving cart:", error);
-        res.status(500).json({success:false,message:"Error retrieving cart"})
+        return res.status(500).json({ success: false, message: "Error retrieving cart" });
     }
 });
-
-
-
 
 
 // Route to get user's cart
@@ -225,29 +201,18 @@ router.get("/api/cart",verifyCart,async(req,res)=>{
  *            schema:
  *              $ref: '#/components/schemas/AddToCartError'
  */ 
-router.get("/api/user/cart",userMiddleware,async(request, response) => {
-    const userId = request.user.payload.id; // Assuming user ID is stored in the request object by middleware
-    if (!userId) {
-        return response.status(401).json({ error: "Unauthorized" });
-    }
+router.get("/api/user/cart", userMiddleware, async (request, response) => {
+    const userId = request.user?.payload?.id || request.user?.id || request.user?._id;
+    if (!userId) return response.status(401).json({ success: false, error: "Unauthorized" });
 
     try {
-        const user = await User.findById(userId).populate('cartData.productId');
-        if (!user) {
-            return response.status(404).json({ error: "User not found" });
-        }
-        response.status(200).json({
-            message: "Cart retrieved successfully",
-            cartData: user.cartData || []
-        });
+        const cart = await Cart.findOne({ userId }).populate("items.productId");
+        return response.status(200).json({ success: true, message: "Cart retrieved successfully", cartData: cart?.items || [] });
     } catch (error) {
         console.error("Error retrieving cart:", error);
-        response.status(500).json({ error: "Internal server error" });
+        return response.status(500).json({ success: false, error: "Internal server error" });
     }
-
-   
 });
-
 
 // Route to add a product to the user's cart
 // This route allows the authenticated user to add a product to their cart.
@@ -287,61 +252,30 @@ router.get("/api/user/cart",userMiddleware,async(request, response) => {
  * 
  *  
  */
-router.post("/api/user/cart/add",userMiddleware, async(request, response) => {
-    // Extracting userId, productId, and quantity from the request body
-    // It assumes that the user ID is stored in the request object by middleware
-    // and that the product ID and quantity are provided in the request body.
-    // It checks if the user is authenticated and if the product exists in the pharmacy model.
-    // If the user is not authenticated, it returns a 401 Unauthorized status.
-    const { userId, productId, quantity } = request.body;
-    // Assuming userId is stored in the request object by middleware
-    const user = await User.findById(userId);
-    // Check if the user exists
-    // If the user does not exist, it returns a 404 Not Found status with an
-    if (!user) {
-        return response.status(401).json({ error: "Login to keep track of your cart" });
-    }   
-    if (!userId || !productId || !quantity) {
-        return response.status(400).json({ error: "Missing required fields" });
-    }
-    if (typeof quantity !== 'number' || quantity <= 0) {
-        return response.status(400).json({ error: "Quantity must be a positive number" });
-    }
+router.post("/api/user/cart/add", userMiddleware, async (request, response) => {
+    try {
+        const userId = request.user?.payload?.id || request.user?.id || request.user?._id;
+        const { productId, quantity = 1 } = request.body;
+        if (!userId) return response.status(401).json({ success: false, error: "Login to keep track of your cart" });
+        if (!productId || !mongoose.Types.ObjectId.isValid(productId)) return response.status(400).json({ success: false, error: "Invalid product ID" });
+        if (!Number.isInteger(quantity) || quantity <= 0) return response.status(400).json({ success: false, error: "Quantity must be a positive integer" });
 
-    if (!request.user || request.user.payload.id !== userId) {
-        return response.status(403).json({ error: "Unauthorized action" });
+        const exists = await pharmacy.findById(productId);
+        if (!exists) return response.status(404).json({ success: false, error: "Product not found" });
+
+        let cart = await Cart.findOne({ userId });
+        if (!cart) cart = new Cart({ userId, items: [], expiresAt: null });
+
+        const existing = cart.items.find(item => item.productId.toString() === productId);
+        if (existing) existing.quantity += quantity;
+        else cart.items.push({ productId: new mongoose.Types.ObjectId(productId), quantity });
+
+        await cart.save();
+        return response.status(200).json({ success: true, message: "Product added to cart successfully", cart });
+    } catch (error) {
+        console.error("Error adding to cart:", error);
+        return response.status(500).json({ success: false, error: "Error adding to cart" });
     }
-    // Here you would typically check if the product exists in the database
-    // and if the user has permission to add it to their cart.
-
-    const exists = await pharmacy.findById(productId);
-    if (!exists) {
-        return response.status(400).json({ error: "Oops its our fault please try again" });
-    }
-    // Assuming the product exists, you would add it to the user's cart.
-    if (!user.cartData) {
-        user.cartData = [];
-    }
-    const productInCart = user.cartData.find(item => item.productId === productId);
-    if (productInCart) {
-        productInCart.quantity += quantity; // Update quantity if product already in cart
-    } else {
-        user.cartData.push({ productId, quantity }); // Add new product to cart
-    }
-    user.updatedAt = new Date;
-    await user.save(); // Save the updated user document
-
-
-    // Here you would typically add the product to the user's cart in the database
-    response.status(200).json({
-        message: "Product added to cart successfully",
-        userId,
-        productId,
-        quantity
-        
-    });
-
-
 });
 
 // Route to remove a product from the user's cart
@@ -377,43 +311,27 @@ router.post("/api/user/cart/add",userMiddleware, async(request, response) => {
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post("/api/user/cart/remove",userMiddleware, async(request, response) => {
-    // Extracting userId and productId from the request body
-    // It assumes that the user ID is stored in the request object by middleware
-    // and that the product ID is provided in the request body.
-    const { userId, productId } = request.body;
-    // Assuming userId is stored in the request object by middleware
-    const user = await User.findById(userId);
-    // Check if the user exists
-    // If the user does not exist, it returns a 404 Not Found status with an
-    if (!user) {
-        return response.status(400).json({ error: "invalid operation try again" });
-    }
-    if (!userId || !productId) {
-        return response.status(400).json({ error: "Missing required fields" });
-    }
-    if (!request.user || request.user.id !== userId) {
-        return response.status(403).json({ error: "Oops its our mistake try again later" }); 
-    }
-    // Here you would typically check if the product exists in the user's cart
-    // and if the user has permission to remove it from their cart.
-    const productInCart = user.cartData.find(item => item.productId === productId);
-    if (!productInCart) {
-        return response.status(400).json({ error: "could not execute operation" });   
-    }
-    // If the product exists in the cart, you would remove it from the user's cart.
-    user.cartData = user.cartData.filter(item => item.productId !== productId); // Remove product from cart
-    user.updatedAt = new Date().getTime();
-    await user.save(); // Save the updated user document
+router.post("/api/user/cart/remove", userMiddleware, async (request, response) => {
+    try {
+        const userId = request.user?.payload?.id || request.user?.id || request.user?._id;
+        const { productId } = request.body;
 
-    response.status(200).json({
-        message: "Product removed from cart successfully",
-        userId,
-        productId
-    });
+        if (!userId) return response.status(401).json({ success: false, error: "Login to continue" });
+        if (!productId || !mongoose.Types.ObjectId.isValid(productId)) return response.status(400).json({ success: false, error: "Invalid product ID" });
 
+        const cart = await Cart.findOne({ userId });
+        if (!cart) return response.status(404).json({ success: false, error: "Cart not found" });
 
+        const before = cart.items.length;
+        cart.items = cart.items.filter(item => item.productId.toString() !== productId);
+        if (cart.items.length === before) return response.status(404).json({ success: false, error: "Product not found in cart" });
 
+        await cart.save();
+        return response.status(200).json({ success: true, message: "Product removed from cart successfully", cart });
+    } catch (error) {
+        console.error("Error removing cart item:", error);
+        return response.status(500).json({ success: false, error: "Error removing cart item" });
+    }
 });
 
 // update the cart quantity
@@ -447,44 +365,28 @@ router.post("/api/user/cart/remove",userMiddleware, async(request, response) => 
  *             schema:
  *               $ref: '#/components/schemas/UpdateCartError'
  */
-router.post("/api/user/cart/update",userMiddleware, async(request, response) => {
-    // Extracting userId, productId, and quantity from the request body
-    // It assumes that the user ID is stored in the request object by middleware
-    // and that the product ID and quantity are provided in the request body.
-    const { userId, productId, quantity } = request.body;
-    // Assuming userId is stored in the request object by middleware
-    const user = await User.findById(userId);
-    // Check if the user exists
-    // If the user does not exist, it returns a 404 Not Found status with an
-    if (!user) {
-        return response.status(401).json({ error: "login to continue" });
-    }
-    if (!userId || !productId || !quantity) {
-        return response.status(400).json({ error: "Missing required fields" });
-    }
-    if (typeof quantity !== 'number' || quantity <= 0) {
-        return response.status(400).json({ error: "Quantity must be a positive number" });
-    }
-    if (!request.user || request.user.id !== userId) {
-        return response.status(403).json({ error: "please login to continue" });
-    }
-    // Here you would typically check if the product exists in the user's cart
-    // and if the user has permission to update its quantity.
-    const productInCart = user.cartData.find(item => item.productId === productId);
-    if (!productInCart) {
-        return response.status(404).json({ error: "failed to execute check params" });
-    }
-    // If the product exists in the cart, you would update its quantity.
-    productInCart.quantity = quantity; // Update quantity
-    user.updatedAt = new Date().getTime();
-    await user.save(); // Save the updated user document
+router.post("/api/user/cart/update", userMiddleware, async (request, response) => {
+    try {
+        const userId = request.user?.payload?.id || request.user?.id || request.user?._id;
+        const { productId, quantity } = request.body;
 
-    response.status(200).json({
-        message: "Product quantity updated successfully",
-        userId,
-        productId,
-        quantity
-    });
+        if (!userId) return response.status(401).json({ success: false, error: "Login to continue" });
+        if (!productId || !mongoose.Types.ObjectId.isValid(productId)) return response.status(400).json({ success: false, error: "Invalid product ID" });
+        if (!Number.isInteger(quantity) || quantity <= 0) return response.status(400).json({ success: false, error: "Quantity must be a positive integer" });
+
+        const cart = await Cart.findOne({ userId });
+        if (!cart) return response.status(404).json({ success: false, error: "Cart not found" });
+
+        const item = cart.items.find(item => item.productId.toString() === productId);
+        if (!item) return response.status(404).json({ success: false, error: "Product not found in cart" });
+
+        item.quantity = quantity;
+        await cart.save();
+        return response.status(200).json({ success: true, message: "Product quantity updated successfully", cart });
+    } catch (error) {
+        console.error("Error updating cart item:", error);
+        return response.status(500).json({ success: false, error: "Error updating cart item" });
+    }
 });
 
 export default router;

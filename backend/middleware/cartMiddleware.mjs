@@ -12,7 +12,8 @@ const cartMiddleware  = async(request,response,next)=>{
         return next();
     }
 
-    const token = authorizationHeader.split(' ')[1]
+    const parts = authorizationHeader.split(' ')
+    const token = parts.length === 2 && /^Bearer$/i.test(parts[0]) ? parts[1] : null
 
     if(!token)
     {
@@ -38,10 +39,11 @@ export const attachCart = async(request,response,next)=>{
 
     try{
 
-        if(request.user && request.user !== null && request.user !== undefined)
-        {
-            request.cartFilter = {userId:request.user.id}
-            return next();
+        const decodedId = request.user?.payload?.id || request.user?.id || request.user?._id
+
+        if (decodedId) {
+            request.cartFilter = { userId: decodedId }
+            return next()
         }
 
         //guest user identity fix and check
