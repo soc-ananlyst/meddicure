@@ -10,7 +10,7 @@ import attachCart from "../middleware/cartMiddleware.mjs"
 
 const router = Router();
 
-router.post("/api/cart/add",attachCart,cartMiddleware, async (request, response) => {
+router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response) => {
 
     try {
         const {productId,quantity} = request.body
@@ -61,7 +61,7 @@ router.post("/api/cart/add",attachCart,cartMiddleware, async (request, response)
 
 
 // Route to get the cart for the authenticated user or guest user
-router.get("/api/tmp/cart",attachCart, cartMiddleware, async (request, response) => {
+router.get("/api/tmp/cart",cartMiddleware,attachCart, async (request, response) => {
     try {
         const filter = request.cartFilter;
         let cart = await Cart.findOne(filter);
