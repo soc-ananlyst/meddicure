@@ -166,7 +166,14 @@ const fetchCart = async () => {
   try {
     const response = await api.get('/api/cart');
     if (response.data.success) {
-      setCart(response.data.cart);
+
+      const back_items = response.data.cart.items || []
+
+      const converted = back_items.map(item=>({
+        ...item.productId,
+        qty:item.quantity
+      }))
+      setCart(converted);
       toast.success(response.data.message);
     } else {
       toast.error(response.data.message || 'Failed to fetch cart');
