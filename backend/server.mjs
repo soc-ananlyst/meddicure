@@ -20,20 +20,22 @@ const allowedOrigins = new Set([
   "https://meddicure.vercel.app", 
   "https://meddicure-cleb6gxyh-javaking254-7815.vercel.app"// add your deployed frontend origin
 ]);
-
 const corsOptions = {
   origin(origin, callback) {
-    // Allow non-browser / server-to-server requests with no Origin header
-    if (!origin || allOrigins.has(origin)) {
+    if (
+      !origin ||
+      allowedOrigins.has(origin) ||
+      /^https:\/\/meddicure.*\.vercel\.app$/.test(origin)
+    ) {
       return callback(null, true);
     }
     return callback(new Error(`Not allowed by CORS: ${origin}`));
   },
-  credentials: true, // required if using cookies / express-session
+  credentials: true,
   methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "x-guest-id"],
+  exposedHeaders: ["x-guest-id"]
 };
-
 
 const app = express()
 const mongoUri = process.env.MONGODB_URI ?? process.env.MONGODB
