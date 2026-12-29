@@ -34,11 +34,15 @@ router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response)
         if(existing)
         {
             existing.quantity += quantity;
+            
+
         }
         else
         {
             cart.items.push({productId: new Object(productId),quantity});
         }
+
+
 
         await cart.save();
 
@@ -81,7 +85,7 @@ router.get("/api/tmp/cart",cartMiddleware,attachCart, async (request, response) 
         })
     } catch (error) {
         throw new Error("Error retrieving cart:", error);
-        response.status(500).json({success:false,message:"Error retrieving cart"})
+        //response.status(500).json({success:false,message:"Error retrieving cart"})
     }
 });
 

@@ -16,6 +16,7 @@ const cartMiddleware  = async(request,response,next)=>{
 
     if(!token)
     {
+        request.user = null;
         return next();
     }
 
@@ -25,7 +26,7 @@ const cartMiddleware  = async(request,response,next)=>{
 
         request.user = decoded
 
-        next()
+        return next()
     } catch (error) {
 
         request.user = null
