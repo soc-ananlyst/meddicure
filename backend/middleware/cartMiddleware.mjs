@@ -37,7 +37,7 @@ export const attachCart = async(request,response,next)=>{
 
     try{
 
-        if(request.user)
+        if(request.user && request.user !== 'null' && request.user !== 'undefined')
         {
             request.cartFilter = {userId:request.user._id}
             return next();
