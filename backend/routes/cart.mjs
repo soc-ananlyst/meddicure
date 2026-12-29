@@ -78,7 +78,7 @@ router.get("/api/tmp/cart",cartMiddleware, attachCart, async (request, response)
             cart
         })
     } catch (error) {
-        console.error("Error retrieving cart:", error);
+        throw new Error("Error retrieving cart:", error);
         response.status(500).json({success:false,message:"Error retrieving cart"})
     }
 });
@@ -88,7 +88,7 @@ router.get("/api/tmp/cart",cartMiddleware, attachCart, async (request, response)
 //initialize cart or merge cart if user is authenticated
 export const mergeCart = async (req,res,userId)=>{
     try {
-        const guestId = req.cookies?.guestId;
+        const guestId = req.guestId;
 
         if(!guestId)
         {
