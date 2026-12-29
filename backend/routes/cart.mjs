@@ -19,12 +19,13 @@ router.post("/api/cart/add",attachCart,cartMiddleware, async (request, response)
 
         if(!cart)
         {
-                cart = new Cart({
-                ...request.cartFilter,
-                items:[],
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
+            cart = new Cart({
+            ...request.cartFilter,
+            items:[],
+                
             })
-        }
+            await cart.save();
+        }   
 
         const existing = cart.items.find(item => item.productId.toString() === productId);
 
@@ -67,7 +68,6 @@ router.get("/api/tmp/cart",cartMiddleware, attachCart, async (request, response)
             cart = new Cart({
                 ...request.cartFilter,
                 items:[],
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
             })
 
             await cart.save();
