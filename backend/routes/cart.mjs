@@ -1,5 +1,6 @@
 import { Router } from "express";
 import userMiddleware from "../middleware/userMiddleware.mjs";
+import cartMiddleware from "../middleware/cartMiddleware.mjs";
 import pharmacy from "../models/pharmacy.mjs"; // Assuming you have a pharmacy model to check product existence
 import User from "../models/users.mjs"; // Assuming you have a user model to manage user data
 import Cart from "../models/cart.mjs";
@@ -9,7 +10,7 @@ import attachCart from "../middleware/userMiddleware.mjs"
 
 const router = Router();
 
-router.post("/api/cart/add",userMiddleware,attachCart, async (request, response) => {
+router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response) => {
 
     try {
         const {productId,quantity} = request.body
@@ -51,7 +52,7 @@ router.post("/api/cart/add",userMiddleware,attachCart, async (request, response)
 
 
 // Route to get the cart for the authenticated user or guest user
-router.get("/api/cart",userMiddleware, attachCart, async (request, response) => {
+router.get("/api/cart",cartMiddleware, attachCart, async (request, response) => {
     try {
         const filter = request.cartFilter;
         let cart = await Cart.findOne(filter);

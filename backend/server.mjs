@@ -27,7 +27,7 @@ const corsOptions = {
   },
   credentials: true, // required if using cookies / express-session
   methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "x-Guest-Id"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-guest-id"],
 };
 
 

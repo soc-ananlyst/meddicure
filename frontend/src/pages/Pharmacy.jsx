@@ -125,7 +125,7 @@ export default function PharmacyPage() {
       config.headers['authorization'] = `Bearer ${cart_token}`;
     }else {
       const guestId = getGuestId();
-      config.headers['x-Guest-Id'] = guestId;
+      config.headers['x-guest-id'] = guestId;
     }
     return config;
   });
