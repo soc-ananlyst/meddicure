@@ -28,9 +28,8 @@ const userMiddleware  = async(request,response,next)=>{
     } catch (error) {
 
         request.user = null
-        return response.json({succes:false,errorMessage:"JWT Bearer provided is invalid or Expired"})
-
-    }
+        return response.status(400).json({succes:false,message:"Jwt is invalid or expired"})
+}
 }
 
 export const attachCart = async(request,response,next)=>{
@@ -45,11 +44,11 @@ export const attachCart = async(request,response,next)=>{
 
         //guest user identity fix and check
 
-        let guestId = request.headers['x-Guest-Id']
+        let guestId = request.headers['x-guest-id']
 
         if(!guestId)
         {
-            response.status(400).json({success:false,message:"Guest header not found in the request"})
+            return response.status(400).json({success:false,message:"Guest header not found in the request"})
         }
 
         request.guestId = guestId
@@ -63,6 +62,9 @@ export const attachCart = async(request,response,next)=>{
         response.status(500).json({success:false,message:"Could not attach cart"})
 
     }
-}
+};
+
+
+
 
 export default userMiddleware
