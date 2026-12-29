@@ -9,7 +9,7 @@ import attachCart from "../middleware/userMiddleware.mjs"
 
 const router = Router();
 
-router.post("/api/cart/add", attachCart, async (request, response) => {
+router.post("/api/cart/add",userMiddleware,attachCart, async (request, response) => {
 
     try {
         const {productId,quantity} = request.body
@@ -53,8 +53,8 @@ router.post("/api/cart/add", attachCart, async (request, response) => {
 // Route to get the cart for the authenticated user or guest user
 router.get("/api/cart",userMiddleware, attachCart, async (request, response) => {
     try {
-        const guestId = request.guestId;
-        let cart = await Cart.findOne({ guestId });
+        const filter = request.cartFilter;
+        let cart = await Cart.findOne(filter);
         if(!cart)
         {
             cart = new Cart({
@@ -62,6 +62,8 @@ router.get("/api/cart",userMiddleware, attachCart, async (request, response) => 
                 items:[],
                 expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Set expiration to 30 days from now
             })
+
+            await cart.save();
         }
         response.status(200).json({
             success:true,
