@@ -16,7 +16,7 @@ const cartMiddleware  = async(request,response,next)=>{
 
     if(!token)
     {
-        return response.json({succes:false,errorMessage:"JWT Bearer token missing in the request"})
+        return next();
     }
 
     try {
@@ -29,7 +29,7 @@ const cartMiddleware  = async(request,response,next)=>{
     } catch (error) {
 
         request.user = null
-        return response.status(400).json({succes:false,message:"Jwt is invalid or expired"})
+        return next();
 }
 }
 
@@ -49,7 +49,7 @@ export const attachCart = async(request,response,next)=>{
 
         if(!guestId)
         {
-            const id = crypto.randomUUID();
+            guestId = crypto.randomUUID();
             response.setHeader('x-guest-id',id);
         }
 

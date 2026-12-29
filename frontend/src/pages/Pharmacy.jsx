@@ -121,9 +121,10 @@ export default function PharmacyPage() {
 
   api.interceptors.request.use((config) => {
     const cart_token = token; // Replace with your actual token retrieval logic
-    if (cart_token) {
-      config.headers['authorization'] = `Bearer ${cart_token}`;
+    if (cart_token && cart_token !== 'null' && cart_token !== 'undefined') {
+      config.headers['Authorization'] = `Bearer ${cart_token}`;
     }else {
+      delete config.headers['Authorization']
       const guestId = getGuestId();
       config.headers['x-guest-id'] = guestId;
     }
