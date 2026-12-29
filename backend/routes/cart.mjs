@@ -6,7 +6,7 @@ import User from "../models/users.mjs"; // Assuming you have a user model to man
 import Cart from "../models/cart.mjs";
 
 import verifyCart from "../middleware/guestSession.mjs"; // Import the verifyCart middleware
-import attachCart from "../middleware/userMiddleware.mjs" 
+import attachCart from "../middleware/cartMiddleware.mjs" 
 
 const router = Router();
 

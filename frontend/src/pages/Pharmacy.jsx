@@ -108,9 +108,10 @@ export default function PharmacyPage() {
   const getGuestId = () => {
     let guestId = localStorage.getItem('guestId');
     if (!guestId) {
-      guestId = crypto.randomUUID();
-      localStorage.setItem('guestId', guestId);
-      return guestId;
+
+      guestId  = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID():
+      `guest-${Date.now()}-${Math.random().toString(36).slice(2,10)}`;
+      localStorage.setItem('guestId',guestId)
     }
     return guestId;
   };
@@ -131,6 +132,18 @@ export default function PharmacyPage() {
 
       return config;
     });
+
+    instance.interceptors.response.use((response)=>{
+      const guestId = response.headers['x-guest-id']
+
+      if(guestId)
+      {
+        localStorage.setItem('guestId',guestId)
+      }
+      return response;
+    },
+    (error)=>Promise.reject(error)
+    )
 
     return instance;
   }, [backendUrl]);
