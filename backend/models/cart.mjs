@@ -5,11 +5,17 @@ const cartSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     default: null, // Set default to null for guest users
-    required: true,
+    required: function (){
+      return !this.guestId
+    },
   },
   guestId: {
     type: String,
-    default: null, // Set default to null for registered users
+    default: null,
+    index:true,
+     required: function (){
+      return !this.userId
+    }, // Set default to null for registered users
   },
   items: [
     {

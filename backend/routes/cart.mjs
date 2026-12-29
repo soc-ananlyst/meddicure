@@ -10,7 +10,7 @@ import attachCart from "../middleware/cartMiddleware.mjs"
 
 const router = Router();
 
-router.post("/api/cart/add",cartMiddleware,attachCart, async (request, response) => {
+router.post("/api/cart/add",attachCart,cartMiddleware, async (request, response) => {
 
     try {
         const {productId,quantity} = request.body
