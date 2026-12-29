@@ -41,7 +41,7 @@ const app = express()
 const mongoUri = process.env.MONGODB_URI ?? process.env.MONGODB
 app.set('trust proxy', 1)
 connectV2()
-app.use(cors(corsOptions))
+app.use(cors())
 app.use(express.json())
 app.use(cookieParser()) 
 
