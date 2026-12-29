@@ -44,6 +44,14 @@ router.post("/api/cart/add", cartMiddleware, attachCart, async (request, respons
             cart.items.push({ productId: new mongoose.Types.ObjectId(productId), quantity });
         }
 
+        let total = 0;
+        for (const item of cart.items) {
+            const productDetails = await pharmacy.findById(item.productId);
+            if (productDetails) {
+                total += productDetails.price * item.quantity;
+            }
+        }
+        cart.total = total;
         await cart.save();
 
         return response.status(200).json({
