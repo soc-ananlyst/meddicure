@@ -118,7 +118,7 @@ const AuthPage = () => {
 
         
           
-           <p onClick={()=>setCurrentState('Login')} className={`text-center cursor-pointer text-white text-sm font-mono bg-primary rounded-full shadow px-5 py-1`}>Login</p>
+           <p onClick={()=>setCurrentState('Login')} className={`text-center cursor-pointer text-white text-sm font-mono bg-teal-600 rounded-full shadow px-5 py-1`}>Login</p>
            <p onClick={()=>setCurrentState('Signup')} className={`text-center text-slate-700 text-sm font-mono bg-white cursor-pointer rounded-full shadow px-5 py-1`}>Signup</p>
         
         
@@ -132,7 +132,7 @@ const AuthPage = () => {
         
           
            <p onClick={()=>setCurrentState('Login')} className={`text-center text-slate-700 text-sm font-mono bg-white cursor-pointer rounded-full shadow px-5 py-1`}>Login</p>
-           <p onClick={()=>setCurrentState('Signup')} className={`text-center text-sm font-mono bg-primary text-white cursor-pointer rounded-full shadow px-5 py-1`}>Signup</p>
+           <p onClick={()=>setCurrentState('Signup')} className={`text-center text-sm font-mono bg-teal-600 text-white cursor-pointer rounded-full shadow px-5 py-1`}>Signup</p>
         
         
         </div> : 
@@ -229,7 +229,7 @@ const AuthPage = () => {
             
             {
               loading ?  <button className='btn btn-primary rounded-2xl w-full' type='submit' disabled>please wait..<span className='loading loading-spinner'></span></button> :
-               <button type='submit' className='text-sm text-white cursor-pointer bg-primary rounded-full w-full py-2 font-mono '>{currentState}</button>
+               <button type='submit' className='text-sm text-white cursor-pointer bg-teal-600 rounded-full w-full py-2 font-mono '>{currentState}</button>
             }
 
                

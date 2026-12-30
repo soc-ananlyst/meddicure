@@ -207,7 +207,6 @@ export default function Account() {
 
   useEffect(() => {
     if (!token) {
-      navigate('/');
       return;
     }
 

@@ -151,13 +151,13 @@ export default function PharmacyPage() {
 
 //add to cart temp
 
-const addToCartTemp = async (medicine) => {
+const addToCartTemp = async (medicine, quantity=1) => {
   if (!medicine.instock || medicine.instock <= 0) return;
 
   try {
     const response = await api.post('/api/cart/add', {
       productId: medicine._id,
-      quantity: 1,
+      quantity: quantity,
     });
 
     if (response.data.success) {
@@ -165,10 +165,10 @@ const addToCartTemp = async (medicine) => {
         const existing = prev.find((item) => item._id === medicine._id);
         if (existing) {
           return prev.map((item) =>
-            item._id === medicine._id ? { ...item, qty: item.qty + 1 } : item
+            item._id === medicine._id ? { ...item, qty: item.qty + quantity } : item
           );
         }
-        return [...prev, { ...medicine, qty: 1 }];
+        return [...prev, { ...medicine, qty: quantity }];
       });
     } else {
       toast.error(response.data.message || 'Failed to add to cart');
