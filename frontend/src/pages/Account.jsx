@@ -207,7 +207,7 @@ export default function Account() {
 
   useEffect(() => {
     if (!token) {
-      return;
+      return navigate('/auth0');
     }
 
     const getUserData = async () => {
