@@ -222,6 +222,40 @@ const addToCart = (medicine) => {
   });
 };
 
+// Update quantity of an item in the cart
+
+const updateCartBackend = async (medicineId, newQty) => {
+  try {
+    const response = await api.post('/api/cart/update', {
+      productId: medicineId,
+      quantity: newQty,
+    });
+
+    if (!response.data.success) {
+      toast.error(response.data.message || 'Failed to update cart');
+    }
+  } catch (error) {
+    console.error('Error updating cart:', error);
+    toast.error(error.response?.data?.message || 'An error occurred while updating cart');
+  }
+};
+
+// remove item from cart in backend
+const removeFromCartBackend = async (medicineId) => {
+  try {
+    const response = await api.post('/api/cart/remove', {
+      productId: medicineId,
+    });
+
+    if (!response.data.success) {
+      toast.error(response.data.message || 'Failed to remove item from cart');
+    }
+  } catch (error) {
+    console.error('Error removing item from cart:', error);
+    toast.error(error.response?.data?.message || 'An error occurred while removing item from cart');
+  }
+};
+
 const updateQty = (id, delta) => {
   setCart((prev) =>
     prev
@@ -605,7 +639,7 @@ const updateQty = (id, delta) => {
                           KES {(item.price * item.qty).toLocaleString()}
                         </span>
                         <button
-                          onClick={() => removeFromCart(item._id)}
+                          onClick={() => removeFromCartBackend(item._id)}
                           aria-label="Remove item"
                           className="text-slate-400 hover:text-rose-600"
                         >

@@ -65,6 +65,100 @@ router.post("/api/cart/add", cartMiddleware, attachCart, async (request, respons
     }
 });
 
+// update the cart quantity
+router.post("/api/cart/update", cartMiddleware, attachCart, async (request, response) => {
+    try {
+        const { productId, quantity } = request.body;
+
+        if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
+            return response.status(400).json({ success: false, message: "Invalid product ID" });
+        }
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            return response.status(400).json({ success: false, message: "Quantity must be a positive integer" });
+        }
+
+        let cart = await Cart.findOne(request.cartFilter);
+        if (!cart) {
+            cart = new Cart({
+                ...request.cartFilter,
+                items: [],
+            });
+            await cart.save();
+        }
+
+        const item = cart.items.find(item => item.productId.toString() === productId);
+        if (!item) {
+            return response.status(404).json({ success: false, message: "Product not found in cart" });
+        }
+        
+        item.quantity = quantity;
+        let total = 0;
+        for (const item of cart.items) {
+            const productDetails = await pharmacy.findById(item.productId);
+            if (productDetails) {
+                total += productDetails.price * item.quantity;
+            }
+        }
+        cart.total = total;
+        await cart.save();
+
+        return response.status(200).json({
+            success: true,
+            message: "Cart updated successfully",
+            cart
+        });
+    } catch (error) {
+        console.error("Error updating cart:", error);
+        return response.status(500).json({ success: false, message: "Error updating cart" });
+    }
+});
+
+// Route to remove a product from the cart
+router.post("/api/cart/remove", cartMiddleware, attachCart, async (request, response) => {
+    try {
+        const { productId } = request.body;
+
+        if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
+            return response.status(400).json({ success: false, message: "Invalid product ID" });
+        }
+
+        let cart = await Cart.findOne(request.cartFilter);
+        if (!cart) {
+            cart = new Cart({
+                ...request.cartFilter,
+                items: [],
+            });
+            await cart.save();
+        }
+
+        const before = cart.items.length;
+        cart.items = cart.items.filter(item => item.productId.toString() !== productId);
+        if (cart.items.length === before) {
+            return response.status(404).json({ success: false, message: "Product not found in cart" });
+        }
+
+        let total = 0;
+        for (const item of cart.items) {
+            const productDetails = await pharmacy.findById(item.productId);
+            if (productDetails) {
+                total += productDetails.price * item.quantity;
+            }
+        }
+        cart.total = total;
+        await cart.save();
+
+        return response.status(200).json({
+            success: true,
+            message: "Product removed from cart successfully",
+            cart
+        });
+    } catch (error) {
+        console.error("Error removing from cart:", error);
+        return response.status(500).json({ success: false, message: "Error removing from cart" });
+    }
+});
+
+
 
 // Route to get the cart for the authenticated user or guest user
 router.get("/api/tmp/cart", cartMiddleware, attachCart, async (request, response) => {
