@@ -179,7 +179,7 @@ export default function TendHomePage({ onNavigate }) {
               Contact Us
             </a>
             <a href="#how-it-works" className="transition hover:text-teal-600">
-              How It Works
+              Find your way
             </a>
           </nav>
 

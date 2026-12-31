@@ -12,7 +12,7 @@ const router = Router();
 
 router.post("/api/cart/add", cartMiddleware, attachCart, async (request, response) => {
     try {
-        const { productId, quantity = 1 } = request.body;
+        const { productId, quantity } = request.body;
 
         if (!productId || !mongoose.Types.ObjectId.isValid(productId)) {
             return response.status(400).json({ success: false, message: "Invalid product ID" });
@@ -31,9 +31,6 @@ router.post("/api/cart/add", cartMiddleware, attachCart, async (request, respons
             cart = new Cart({
                 ...request.cartFilter,
                 items: [],
-                expiresAt: request.cartFilter.guestId
-                    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-                    : null
             });
         }
 
@@ -198,7 +195,7 @@ export const mergeCart = async (req, res, userId) => {
 
         let userCart = await Cart.findOne({ userId });
         if (!userCart) {
-            userCart = new Cart({ userId, items: [], expiresAt: null });
+            userCart = new Cart({ userId, items: [], });
         }
 
         for (const guestItem of guestCart.items) {

@@ -47,7 +47,7 @@ export default function PharmacyPage() {
   const [prescriptionFile, setPrescriptionFile] = useState(null);
   const [medicines,setMedicines] = useState([])
 
-  const {backendUrl,token} = useContext(ShopContext)
+  const {backendUrl,token,navigate} = useContext(ShopContext)
 
   const fetchMedicines =async()=>{
     try{
@@ -250,6 +250,7 @@ const removeFromCartBackend = async (medicineId) => {
     if (!response.data.success) {
       toast.error(response.data.message || 'Failed to remove item from cart');
     }
+    fetchCart(); // Refresh cart after removal
   } catch (error) {
     console.error('Error removing item from cart:', error);
     toast.error(error.response?.data?.message || 'An error occurred while removing item from cart');
@@ -265,9 +266,9 @@ const updateQty = (id, delta) => {
       .filter((item) => item.qty > 0)
   );
 };
-  const removeFromCart = (id) => {
+const removeFromCart = (id) => {
     setCart((prev) => prev.filter((item) => item._id !== id));
-  };
+};
 
   const getItemQty = (id) => cart.find((item) => item._id === id)?.qty || 0;
 
@@ -309,7 +310,7 @@ const updateQty = (id, delta) => {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <Pill className="h-5 w-5"  />
+              <Pill className="h-5 w-5" onClick={() => navigate('/')} />
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
